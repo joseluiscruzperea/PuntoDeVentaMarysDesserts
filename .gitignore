@@ -1,0 +1,6 @@
+target/
+reportes_pdf/
+*.log
+*.lck
+.DS_Store
+rust_modulo/target/

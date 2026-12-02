@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="ProductosBajoStock" pageWidth="595" pageHeight="842" columnWidth="555"
+              leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+    <parameter name="TITULO_REPORTE" class="java.lang.String"/>
+    <parameter name="NOMBRE_NEGOCIO" class="java.lang.String"/>
+    <parameter name="FECHA_GENERACION" class="java.lang.String"/>
+    <parameter name="RUTA_LOGO" class="java.lang.String"/>
+
+    <queryString><![CDATA[SELECT p.codigo_sku, p.nombre_producto, p.stock, p.stock_minimo, pr.nombre_empresa, pr.telefono FROM productos p INNER JOIN proveedores pr ON p.id_proveedor = pr.id_proveedor WHERE p.activo = 1 AND p.stock <= p.stock_minimo ORDER BY p.stock ASC]]></queryString>
+    <field name="codigo_sku" class="java.lang.String"/>
+    <field name="nombre_producto" class="java.lang.String"/>
+    <field name="stock" class="java.lang.Integer"/>
+    <field name="stock_minimo" class="java.lang.Integer"/>
+    <field name="nombre_empresa" class="java.lang.String"/>
+    <field name="telefono" class="java.lang.String"/>
+
+    <title>
+        <band height="82">
+            <image onErrorType="Blank">
+                <reportElement x="0" y="2" width="66" height="66"/>
+                <imageExpression><![CDATA[$P{RUTA_LOGO}]]></imageExpression>
+            </image>
+            <textField>
+                <reportElement x="80" y="6" width="475" height="24" forecolor="#7B1818"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="16" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{TITULO_REPORTE}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="80" y="32" width="475" height="16" forecolor="#4E342E"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{NOMBRE_NEGOCIO} + " · Repostería Artesanal"]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="80" y="50" width="475" height="14" forecolor="#8D6E63"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA["Generado el: " + $P{FECHA_GENERACION}]]></textFieldExpression>
+            </textField>
+            <line>
+                <reportElement x="0" y="74" width="555" height="1" forecolor="#C89B54"/>
+                <graphicElement><pen lineWidth="2.0"/></graphicElement>
+            </line>
+        </band>
+    </title>
+    <columnHeader>
+        <band height="26">
+            <staticText>
+                <reportElement mode="Opaque" x="0" y="0" width="65" height="24" forecolor="#FFFFFF" backcolor="#7B1818"/>
+                <box leftPadding="4" rightPadding="4"><pen lineWidth="0.5" lineColor="#D7CCC8"/></box>
+                <textElement textAlignment="Left" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[SKU]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" x="65" y="0" width="185" height="24" forecolor="#FFFFFF" backcolor="#7B1818"/>
+                <box leftPadding="4" rightPadding="4"><pen lineWidth="0.5" lineColor="#D7CCC8"/></box>
+                <textElement textAlignment="Left" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Postre en Alerta]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" x="250" y="0" width="45" height="24" forecolor="#FFFFFF" backcolor="#7B1818"/>
+                <box leftPadding="4" rightPadding="4"><pen lineWidth="0.5" lineColor="#D7CCC8"/></box>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Stock]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" x="295" y="0" width="45" height="24" forecolor="#FFFFFF" backcolor="#7B1818"/>
+                <box leftPadding="4" rightPadding="4"><pen lineWidth="0.5" lineColor="#D7CCC8"/></box>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Mín.]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" x="340" y="0" width="140" height="24" forecolor="#FFFFFF" backcolor="#7B1818"/>
+                <box leftPadding="4" rightPadding="4"><pen lineWidth="0.5" lineColor="#D7CCC8"/></box>
+                <textElement textAlignment="Left" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Proveedor Insumos]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" x="480" y="0" width="75" height="24" forecolor="#FFFFFF" backcolor="#7B1818"/>
+                <box leftPadding="4" rightPadding="4"><pen lineWidth="0.5" lineColor="#D7CCC8"/></box>
+                <textElement textAlignment="Left" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Teléfono]]></text>
+            </staticText>
+
+        </band>
+    </columnHeader>
+    <detail>
+        <band height="22">
+            <textField textAdjust="StretchHeight" isBlankWhenNull="true">
+                <reportElement x="0" y="0" width="65" height="20"/>
+                <box leftPadding="4" rightPadding="4"><bottomPen lineWidth="0.5" lineColor="#EFEBE9"/></box>
+                <textElement textAlignment="Left" verticalAlignment="Middle"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{codigo_sku} != null ? String.valueOf($F{codigo_sku}) : ""]]></textFieldExpression>
+            </textField>
+            <textField textAdjust="StretchHeight" isBlankWhenNull="true">
+                <reportElement x="65" y="0" width="185" height="20"/>
+                <box leftPadding="4" rightPadding="4"><bottomPen lineWidth="0.5" lineColor="#EFEBE9"/></box>
+                <textElement textAlignment="Left" verticalAlignment="Middle"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{nombre_producto} != null ? String.valueOf($F{nombre_producto}) : ""]]></textFieldExpression>
+            </textField>
+            <textField textAdjust="StretchHeight" isBlankWhenNull="true">
+                <reportElement x="250" y="0" width="45" height="20"/>
+                <box leftPadding="4" rightPadding="4"><bottomPen lineWidth="0.5" lineColor="#EFEBE9"/></box>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{stock} != null ? String.valueOf($F{stock}) : ""]]></textFieldExpression>
+            </textField>
+            <textField textAdjust="StretchHeight" isBlankWhenNull="true">
+                <reportElement x="295" y="0" width="45" height="20"/>
+                <box leftPadding="4" rightPadding="4"><bottomPen lineWidth="0.5" lineColor="#EFEBE9"/></box>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{stock_minimo} != null ? String.valueOf($F{stock_minimo}) : ""]]></textFieldExpression>
+            </textField>
+            <textField textAdjust="StretchHeight" isBlankWhenNull="true">
+                <reportElement x="340" y="0" width="140" height="20"/>
+                <box leftPadding="4" rightPadding="4"><bottomPen lineWidth="0.5" lineColor="#EFEBE9"/></box>
+                <textElement textAlignment="Left" verticalAlignment="Middle"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{nombre_empresa} != null ? String.valueOf($F{nombre_empresa}) : ""]]></textFieldExpression>
+            </textField>
+            <textField textAdjust="StretchHeight" isBlankWhenNull="true">
+                <reportElement x="480" y="0" width="75" height="20"/>
+                <box leftPadding="4" rightPadding="4"><bottomPen lineWidth="0.5" lineColor="#EFEBE9"/></box>
+                <textElement textAlignment="Left" verticalAlignment="Middle"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{telefono} != null ? String.valueOf($F{telefono}) : ""]]></textFieldExpression>
+            </textField>
+
+        </band>
+    </detail>
+    <pageFooter>
+        <band height="22">
+            <staticText>
+                <reportElement x="0" y="4" width="380" height="14" forecolor="#8D6E63"/>
+                <textElement><font size="8"/></textElement>
+                <text><![CDATA[Mary's Desserts (@marys.dssrts) · Reporte JasperReports JDBC]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="430" y="4" width="125" height="14" forecolor="#8D6E63"/>
+                <textElement textAlignment="Right"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER}]]></textFieldExpression>
+            </textField>
+        </band>
+    </pageFooter>
+</jasperReport>

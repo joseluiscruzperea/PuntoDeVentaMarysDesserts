@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="EstadisticasGenerales" pageWidth="595" pageHeight="842" columnWidth="555"
+              leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+    <parameter name="TITULO_REPORTE" class="java.lang.String"/>
+    <parameter name="NOMBRE_NEGOCIO" class="java.lang.String"/>
+    <parameter name="FECHA_GENERACION" class="java.lang.String"/>
+    <parameter name="RUTA_LOGO" class="java.lang.String"/>
+
+    <queryString><![CDATA[SELECT 'Postres Activos en Catálogo' AS indicador, COUNT(id_producto) AS valor_numerico, SUM(stock * precio_unitario) AS monto_asociado FROM productos WHERE activo = 1 UNION ALL SELECT 'Postres con Bajo Stock', COUNT(id_producto), SUM(stock * precio_unitario) FROM productos WHERE activo = 1 AND stock <= stock_minimo UNION ALL SELECT 'Pedidos Válidos Registrados', COUNT(id_pedido), COALESCE(SUM(total), 0) FROM pedidos WHERE estado <> 'Cancelado' UNION ALL SELECT 'Devoluciones Registradas', COUNT(id_devolucion), COALESCE(SUM(monto_reembolsado), 0) FROM devoluciones]]></queryString>
+    <field name="indicador" class="java.lang.String"/>
+    <field name="valor_numerico" class="java.lang.Integer"/>
+    <field name="monto_asociado" class="java.lang.Double"/>
+
+    <title>
+        <band height="82">
+            <image onErrorType="Blank">
+                <reportElement x="0" y="2" width="66" height="66"/>
+                <imageExpression><![CDATA[$P{RUTA_LOGO}]]></imageExpression>
+            </image>
+            <textField>
+                <reportElement x="80" y="6" width="475" height="24" forecolor="#7B1818"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="16" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{TITULO_REPORTE}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="80" y="32" width="475" height="16" forecolor="#4E342E"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{NOMBRE_NEGOCIO} + " · Repostería Artesanal"]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="80" y="50" width="475" height="14" forecolor="#8D6E63"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA["Generado el: " + $P{FECHA_GENERACION}]]></textFieldExpression>
+            </textField>
+            <line>
+                <reportElement x="0" y="74" width="555" height="1" forecolor="#C89B54"/>
+                <graphicElement><pen lineWidth="2.0"/></graphicElement>
+            </line>
+        </band>
+    </title>
+    <columnHeader>
+        <band height="26">
+            <staticText>
+                <reportElement mode="Opaque" x="0" y="0" width="295" height="24" forecolor="#FFFFFF" backcolor="#7B1818"/>
+                <box leftPadding="4" rightPadding="4"><pen lineWidth="0.5" lineColor="#D7CCC8"/></box>
+                <textElement textAlignment="Left" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Indicador General · Mary's Desserts]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" x="295" y="0" width="110" height="24" forecolor="#FFFFFF" backcolor="#7B1818"/>
+                <box leftPadding="4" rightPadding="4"><pen lineWidth="0.5" lineColor="#D7CCC8"/></box>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Cantidad]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" x="405" y="0" width="150" height="24" forecolor="#FFFFFF" backcolor="#7B1818"/>
+                <box leftPadding="4" rightPadding="4"><pen lineWidth="0.5" lineColor="#D7CCC8"/></box>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Monto Asociado]]></text>
+            </staticText>
+
+        </band>
+    </columnHeader>
+    <detail>
+        <band height="22">
+            <textField textAdjust="StretchHeight" isBlankWhenNull="true">
+                <reportElement x="0" y="0" width="295" height="20"/>
+                <box leftPadding="4" rightPadding="4"><bottomPen lineWidth="0.5" lineColor="#EFEBE9"/></box>
+                <textElement textAlignment="Left" verticalAlignment="Middle"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{indicador} != null ? String.valueOf($F{indicador}) : ""]]></textFieldExpression>
+            </textField>
+            <textField textAdjust="StretchHeight" isBlankWhenNull="true">
+                <reportElement x="295" y="0" width="110" height="20"/>
+                <box leftPadding="4" rightPadding="4"><bottomPen lineWidth="0.5" lineColor="#EFEBE9"/></box>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{valor_numerico} != null ? String.valueOf($F{valor_numerico}) : ""]]></textFieldExpression>
+            </textField>
+            <textField textAdjust="StretchHeight" isBlankWhenNull="true">
+                <reportElement x="405" y="0" width="150" height="20"/>
+                <box leftPadding="4" rightPadding="4"><bottomPen lineWidth="0.5" lineColor="#EFEBE9"/></box>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[String.format("$%,.2f", $F{monto_asociado} != null ? $F{monto_asociado} : 0.0)]]></textFieldExpression>
+            </textField>
+
+        </band>
+    </detail>
+    <pageFooter>
+        <band height="22">
+            <staticText>
+                <reportElement x="0" y="4" width="380" height="14" forecolor="#8D6E63"/>
+                <textElement><font size="8"/></textElement>
+                <text><![CDATA[Mary's Desserts (@marys.dssrts) · Reporte JasperReports JDBC]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="430" y="4" width="125" height="14" forecolor="#8D6E63"/>
+                <textElement textAlignment="Right"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER}]]></textFieldExpression>
+            </textField>
+        </band>
+    </pageFooter>
+</jasperReport>
