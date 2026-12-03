@@ -1,6 +1,7 @@
 package Principal.PuntoVentaMarysDesserts.Controlador;
 
 import java.io.File;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -17,6 +18,7 @@ import Principal.PuntoVentaMarysDesserts.Modelo.Cliente;
 import Principal.PuntoVentaMarysDesserts.Modelo.Conexion_Access;
 import Principal.PuntoVentaMarysDesserts.Modelo.DetallePedido;
 import Principal.PuntoVentaMarysDesserts.Modelo.Devolucion;
+import Principal.PuntoVentaMarysDesserts.Modelo.IngredienteReceta;
 import Principal.PuntoVentaMarysDesserts.Modelo.ItemCarrito;
 import Principal.PuntoVentaMarysDesserts.Modelo.MovimientoInventario;
 import Principal.PuntoVentaMarysDesserts.Modelo.Pedido;
@@ -29,13 +31,18 @@ import Principal.PuntoVentaMarysDesserts.Modelo.ReporteInventario;
 import Principal.PuntoVentaMarysDesserts.Modelo.ReporteVentas;
 import Principal.PuntoVentaMarysDesserts.Modelo.Subcategoria;
 import javafx.collections.FXCollections;
+import javafx.scene.Node;
+import javafx.scene.chart.XYChart;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.image.Image;
 import javafx.stage.FileChooser;
 
 /**
  * Controlador principal activo (Estándar MVC del profesor).
+ * Incluye navegación simplificada, costeo de recetas, calendario + gráfica mensual,
+ * POS completo, inventario, devoluciones, JasperReports e IA de repostería.
  */
 public class ControladorPrincipal {
 
@@ -53,6 +60,7 @@ public class ControladorPrincipal {
     private final ListCrud<Producto> listaProductosPos;
     private final ListCrud<Producto> listaInventario;
     private final ListCrud<ItemCarrito> listaCarrito;
+    private final ListCrud<IngredienteReceta> listaIngredientesReceta;
     private final ListCrud<MovimientoInventario> listaMovimientos;
     private final ListCrud<Pedido> listaPedidos;
     private final ListCrud<DetallePedido> listaDetallePedido;
@@ -60,6 +68,7 @@ public class ControladorPrincipal {
     private final ListCrud<ReporteBase> listaReportes;
 
     private String ultimoFolioTicket = "MD-2026-0010";
+    private int contadorIngredientes = 1;
 
     public ControladorPrincipal(Cvista vista,
                                 ListCrud<Categoria> listaCategorias,
@@ -76,6 +85,7 @@ public class ControladorPrincipal {
         this.listaProductosPos = new ListCrud<>();
         this.listaInventario = new ListCrud<>();
         this.listaCarrito = new ListCrud<>();
+        this.listaIngredientesReceta = new ListCrud<>();
         this.listaMovimientos = new ListCrud<>();
         this.listaPedidos = new ListCrud<>();
         this.listaDetallePedido = new ListCrud<>();
@@ -104,6 +114,7 @@ public class ControladorPrincipal {
         // 3. Enlace de listas con sus respectivas Tablas
         this.vista.getTposProductos().setItems(this.listaProductosPos.obtenerTodos());
         this.vista.getTcarrito().setItems(this.listaCarrito.obtenerTodos());
+        this.vista.getTingredienteReceta().setItems(this.listaIngredientesReceta.obtenerTodos());
         this.vista.getTproductos().setItems(this.listaProductos.obtenerTodos());
         this.vista.getTinventario().setItems(this.listaInventario.obtenerTodos());
         this.vista.getTmovimientos().setItems(this.listaMovimientos.obtenerTodos());
@@ -111,7 +122,8 @@ public class ControladorPrincipal {
         this.vista.getTdetalleVentaDev().setItems(this.listaDetallePedido.obtenerTodos());
         this.vista.getTdevoluciones().setItems(this.listaDevoluciones.obtenerTodos());
 
-        // 4. Configuración de Listeners (Eventos de selección y botones)
+        // 4. Configuración de Listeners (Navegación lateral, eventos y botones)
+        configurarNavegacionSidebar();
         configurarListeners();
 
         // 5. Selección inicial por defecto al arrancar la aplicación
@@ -123,9 +135,38 @@ public class ControladorPrincipal {
         this.vista.getCinvTipoMovimiento().getSelectionModel().selectFirst();
         this.vista.getCdevTipo().getSelectionModel().selectFirst();
         if (this.listaReportes.cantidad() > 0) this.vista.getLreportes().getSelectionModel().selectFirst();
+        this.vista.getDpCalendarioVenta().setValue(LocalDate.now());
 
+        cargarRecetaEjemploRoles();
         recargarTodosLosDatos();
         this.vista.getTxtIaSalida().setText(motorIA.generarResumenEjecutivoAutomatico());
+    }
+
+    private void configurarNavegacionSidebar() {
+        Button[] botones = {
+            vista.getBtnNavPos(), vista.getBtnNavRecetas(), vista.getBtnNavCalendario(),
+            vista.getBtnNavProductos(), vista.getBtnNavInventario(), vista.getBtnNavDevoluciones(),
+            vista.getBtnNavReportes(), vista.getBtnNavIA()
+        };
+        Node[] paneles = {
+            vista.getPanePos(), vista.getPaneRecetas(), vista.getPaneCalendario(),
+            vista.getPaneProductos(), vista.getPaneInventario(), vista.getPaneDevoluciones(),
+            vista.getPaneReportes(), vista.getPaneIA()
+        };
+
+        for (int i = 0; i < botones.length; i++) {
+            final int idx = i;
+            botones[i].setOnAction(e -> {
+                for (int j = 0; j < paneles.length; j++) {
+                    paneles[j].setVisible(j == idx);
+                    botones[j].getStyleClass().removeAll("nav-btn", "nav-btn-active");
+                    botones[j].getStyleClass().add(j == idx ? "nav-btn-active" : "nav-btn");
+                }
+                if (idx == 2) {
+                    actualizarCalendarioYGrafica();
+                }
+            });
+        }
     }
 
     private void cargarLogoEncabezado() {
@@ -154,6 +195,12 @@ public class ControladorPrincipal {
         vista.getColCarCant().setCellValueFactory(new PropertyValueFactory<>("cantidad"));
         vista.getColCarPrecio().setCellValueFactory(new PropertyValueFactory<>("precioFormateado"));
         vista.getColCarSubtotal().setCellValueFactory(new PropertyValueFactory<>("subtotalFormateado"));
+
+        vista.getColIngNombre().setCellValueFactory(new PropertyValueFactory<>("nombreIngrediente"));
+        vista.getColIngPrecioPaq().setCellValueFactory(new PropertyValueFactory<>("precioPaqueteFormateado"));
+        vista.getColIngGramosPaq().setCellValueFactory(new PropertyValueFactory<>("gramosPaqueteFormateado"));
+        vista.getColIngGramosUso().setCellValueFactory(new PropertyValueFactory<>("gramosUsadosFormateado"));
+        vista.getColIngCostoUso().setCellValueFactory(new PropertyValueFactory<>("costoUsadoFormateado"));
 
         vista.getColProdSku().setCellValueFactory(new PropertyValueFactory<>("codigoSku"));
         vista.getColProdNombre().setCellValueFactory(new PropertyValueFactory<>("nombreProducto"));
@@ -215,6 +262,28 @@ public class ControladorPrincipal {
         vista.getBtnCobrarVenta().setOnAction(e -> cobrarYGenerarTicket());
         vista.getBtnImprimirUltimoTicket().setOnAction(e -> exportarTicketPdf(ultimoFolioTicket));
 
+        // Costeo de Recetas
+        vista.getBtnRecetaEjemplo().setOnAction(e -> cargarRecetaEjemploRoles());
+        vista.getBtnAgregarIngrediente().setOnAction(e -> agregarIngredienteReceta());
+        vista.getBtnQuitarIngrediente().setOnAction(e -> {
+            IngredienteReceta sel = vista.getTingredienteReceta().getSelectionModel().getSelectedItem();
+            if (sel != null) {
+                listaIngredientesReceta.eliminar(sel);
+                recalcularCosteoReceta();
+            }
+        });
+        vista.getBtnLimpiarReceta().setOnAction(e -> {
+            listaIngredientesReceta.obtenerTodos().clear();
+            recalcularCosteoReceta();
+        });
+        vista.getTxtRecetaPorciones().textProperty().addListener((obs, o, n) -> recalcularCosteoReceta());
+        vista.getTxtRecetaExtras().textProperty().addListener((obs, o, n) -> recalcularCosteoReceta());
+        vista.getTxtRecetaMargen().textProperty().addListener((obs, o, n) -> recalcularCosteoReceta());
+
+        // Calendario y Gráfica Mensual
+        vista.getDpCalendarioVenta().valueProperty().addListener((obs, o, n) -> actualizarCalendarioYGrafica());
+        vista.getBtnActualizarGrafica().setOnAction(e -> actualizarCalendarioYGrafica());
+
         // Productos
         vista.getCcategorias().getSelectionModel().selectedItemProperty().addListener((obs, o, cat) -> {
             if (cat != null) {
@@ -268,11 +337,118 @@ public class ControladorPrincipal {
         vista.getBtnExportarPdfReporte().setOnAction(e -> ejecutarReporte(true));
 
         // IA
+        vista.getBtnIaTendencias().setOnAction(e -> vista.getTxtIaSalida().setText(motorIA.generarTendenciasTemporada("navidad")));
         vista.getBtnIaResumen().setOnAction(e -> vista.getTxtIaSalida().setText(motorIA.generarResumenEjecutivoAutomatico()));
         vista.getBtnIaReabastecimiento().setOnAction(e -> vista.getTxtIaSalida().setText(motorIA.generarPlanReabastecimiento()));
         vista.getBtnIaTopVentas().setOnAction(e -> vista.getTxtIaSalida().setText(motorIA.responderConsultaEmpresarial("top vendidos")));
         vista.getBtnIaPreguntar().setOnAction(e -> vista.getTxtIaSalida().setText(motorIA.responderConsultaEmpresarial(vista.getTxtIaPregunta().getText())));
     }
+
+    // ==================== COSTEO DE RECETAS ====================
+
+    private void cargarRecetaEjemploRoles() {
+        listaIngredientesReceta.obtenerTodos().clear();
+        vista.getTxtRecetaNombre().setText("Roles de Canela Mary's (Lote 20 pzas)");
+        vista.getTxtRecetaPorciones().setText("20");
+        vista.getTxtRecetaExtras().setText("65.00");
+        vista.getTxtRecetaMargen().setText("30");
+
+        listaIngredientesReceta.agregar(new IngredienteReceta(contadorIngredientes++, "Harina de trigo", 32.00, 1000, 1000));
+        listaIngredientesReceta.agregar(new IngredienteReceta(contadorIngredientes++, "Mantequilla sin sal", 195.00, 1000, 250));
+        listaIngredientesReceta.agregar(new IngredienteReceta(contadorIngredientes++, "Queso crema", 160.00, 1000, 380));
+        listaIngredientesReceta.agregar(new IngredienteReceta(contadorIngredientes++, "Azúcar mascabado y glass", 48.00, 1000, 450));
+        listaIngredientesReceta.agregar(new IngredienteReceta(contadorIngredientes++, "Canela molida y levadura", 85.00, 200, 45));
+        listaIngredientesReceta.agregar(new IngredienteReceta(contadorIngredientes++, "Leche y huevo", 55.00, 1000, 400));
+        recalcularCosteoReceta();
+    }
+
+    private void agregarIngredienteReceta() {
+        try {
+            String nombre = vista.getTxtIngNombre().getText().trim();
+            double precioPaq = Double.parseDouble(vista.getTxtIngPrecioPaq().getText().trim());
+            double gramosPaq = Double.parseDouble(vista.getTxtIngGramosPaq().getText().trim());
+            double gramosUso = Double.parseDouble(vista.getTxtIngGramosUso().getText().trim());
+            if (nombre.isEmpty() || precioPaq <= 0 || gramosPaq <= 0 || gramosUso <= 0) {
+                throw new IllegalArgumentException();
+            }
+            listaIngredientesReceta.agregar(new IngredienteReceta(contadorIngredientes++, nombre, precioPaq, gramosPaq, gramosUso));
+            vista.getTxtIngNombre().clear();
+            vista.getTxtIngPrecioPaq().clear();
+            vista.getTxtIngGramosPaq().clear();
+            vista.getTxtIngGramosUso().clear();
+            recalcularCosteoReceta();
+        } catch (Exception ex) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Ingrediente inválido", "Verifica nombre, precio y gramos mayores a 0.");
+        }
+    }
+
+    private void recalcularCosteoReceta() {
+        double costoIng = 0;
+        for (IngredienteReceta ing : listaIngredientesReceta.obtenerTodos()) {
+            costoIng += ing.getCostoUsado();
+        }
+        double extras = 0;
+        int porciones = 1;
+        double margenPct = 30;
+        try { extras = Math.max(0, Double.parseDouble(vista.getTxtRecetaExtras().getText().trim())); } catch (Exception ignored) {}
+        try { porciones = Math.max(1, Integer.parseInt(vista.getTxtRecetaPorciones().getText().trim())); } catch (Exception ignored) {}
+        try { margenPct = Math.max(0, Double.parseDouble(vista.getTxtRecetaMargen().getText().trim())); } catch (Exception ignored) {}
+
+        double costoTotal = costoIng + extras;
+        double costoPorcion = costoTotal / porciones;
+        double precioSugerido = costoPorcion * (1.0 + (margenPct / 100.0));
+        double gananciaLote = (precioSugerido * porciones) - costoTotal;
+
+        vista.getLblRecCostoIngredientes().setText(String.format("$%,.2f", costoIng));
+        vista.getLblRecCostoTotal().setText(String.format("$%,.2f", costoTotal));
+        vista.getLblRecCostoPorcion().setText(String.format("$%,.2f", costoPorcion));
+        vista.getLblRecPrecioSugerido().setText(String.format("$%,.2f", precioSugerido));
+        vista.getLblRecGananciaLote().setText(String.format("Ganancia neta estimada por lote (%d pzas): $%,.2f MXN", porciones, gananciaLote));
+    }
+
+    // ==================== CALENDARIO Y GRÁFICA MENSUAL ====================
+
+    private void actualizarCalendarioYGrafica() {
+        LocalDate fecha = vista.getDpCalendarioVenta().getValue();
+        if (fecha == null) fecha = LocalDate.now();
+
+        String diaStr = fecha.toString();
+        LocalDate inicioSem = fecha.with(DayOfWeek.MONDAY);
+        LocalDate finSem = inicioSem.plusDays(6);
+        String mesPrefijo = diaStr.substring(0, 7);
+
+        Conexion_Access conexion = new Conexion_Access("", RUTA_BD, "", "");
+        BaseDatos bd = new BaseDatos(conexion.getConexion());
+
+        ArrayList<String[]> rDia = bd.consultarSQL(
+                "SELECT COUNT(id_pedido), COALESCE(SUM(total), 0) FROM pedidos WHERE estado <> 'Cancelado' AND fecha_pedido = '" + diaStr + "'");
+        ArrayList<String[]> rSem = bd.consultarSQL(
+                "SELECT COUNT(id_pedido), COALESCE(SUM(total), 0) FROM pedidos WHERE estado <> 'Cancelado' AND fecha_pedido >= '" + inicioSem + "' AND fecha_pedido <= '" + finSem + "'");
+        ArrayList<String[]> rMes = bd.consultarSQL(
+                "SELECT COUNT(id_pedido), COALESCE(SUM(total), 0) FROM pedidos WHERE estado <> 'Cancelado' AND LEFT(fecha_pedido, 7) = '" + mesPrefijo + "'");
+        ArrayList<String[]> rGraf = bd.consultarSQL(
+                "SELECT LEFT(fecha_pedido, 7) AS mes, COALESCE(SUM(total), 0) AS ingresos FROM pedidos WHERE estado <> 'Cancelado' GROUP BY LEFT(fecha_pedido, 7) ORDER BY mes ASC");
+        conexion.cerrarConexion();
+
+        vista.getLblCalPedidosDia().setText((rDia.isEmpty() ? "0" : rDia.get(0)[0]) + " pedidos el " + diaStr);
+        vista.getLblCalVentasDia().setText(String.format("$%,.2f", rDia.isEmpty() ? 0 : Double.parseDouble(rDia.get(0)[1])));
+
+        vista.getLblCalPedidosSemana().setText((rSem.isEmpty() ? "0" : rSem.get(0)[0]) + " pedidos (" + inicioSem + " a " + finSem + ")");
+        vista.getLblCalVentasSemana().setText(String.format("$%,.2f", rSem.isEmpty() ? 0 : Double.parseDouble(rSem.get(0)[1])));
+
+        vista.getLblCalPedidosMes().setText((rMes.isEmpty() ? "0" : rMes.get(0)[0]) + " pedidos en " + mesPrefijo);
+        vista.getLblCalVentasMes().setText(String.format("$%,.2f", rMes.isEmpty() ? 0 : Double.parseDouble(rMes.get(0)[1])));
+
+        vista.getGraficaMensual().getData().clear();
+        XYChart.Series<String, Number> serie = new XYChart.Series<>();
+        serie.setName("Ingresos Mensuales (MXN)");
+        for (String[] fila : rGraf) {
+            serie.getData().add(new XYChart.Data<>(fila[0], Double.parseDouble(fila[1])));
+        }
+        vista.getGraficaMensual().getData().add(serie);
+    }
+
+    // ==================== CARGAS DE BASE DE DATOS ====================
 
     private void recargarTodosLosDatos() {
         cargarProductos(0, 0, "", false);
@@ -281,6 +457,7 @@ public class ControladorPrincipal {
         cargarPedidos();
         cargarDevoluciones();
         actualizarKpisEncabezado();
+        actualizarCalendarioYGrafica();
     }
 
     private void cargarSubcategoriasPorCategoria(int idCategoria) {
@@ -313,9 +490,7 @@ public class ControladorPrincipal {
                .append("%') OR UPPER(p.codigo_sku) LIKE UPPER('%").append(q).append("%'))");
         }
         sql.append(" ORDER BY p.id_producto ASC");
-        for (String[] f : bd.consultarSQL(sql.toString())) {
-            listaProductos.agregar(mapearProducto(f));
-        }
+        for (String[] f : bd.consultarSQL(sql.toString())) listaProductos.agregar(mapearProducto(f));
         conexion.cerrarConexion();
         filtrarProductosPos();
     }
@@ -692,7 +867,7 @@ public class ControladorPrincipal {
         Pedido ped = vista.getTventasDevolucion().getSelectionModel().getSelectedItem();
         if (ped == null) return;
         String tipo = vista.getCdevTipo().getValue();
-        String motivo = vista.getTxtDevMotivo().getText().trim().isEmpty() ? "Devolución solicitada por cliente" : vista.getTxtDevMotivo().getText().trim();
+        String motivo = vista.getTxtDevMotivo().getText().trim().isEmpty() ? "Cancelación solicitada por cliente" : vista.getTxtDevMotivo().getText().trim();
         String hoy = LocalDate.now().toString();
         String ahora = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
         String folioComp = "DEV-MD-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
@@ -726,7 +901,7 @@ public class ControladorPrincipal {
                 bd.ejecutarUpdate("UPDATE productos SET stock = ? WHERE id_producto = ?", stockNuevo, d.getIdProducto());
                 bd.insertarYRetornarId("movimientos_inventario",
                         "id_producto, tipo_movimiento, cantidad, stock_anterior, stock_nuevo, motivo, fecha_movimiento",
-                        new Object[]{d.getIdProducto(), "ENTRADA", d.getCantidad(), stockAnt, stockNuevo, "Reingreso devolución " + folioComp, ahora});
+                        new Object[]{d.getIdProducto(), "ENTRADA", d.getCantidad(), stockAnt, stockNuevo, "Reingreso cancelación " + folioComp, ahora});
             }
             if ("TOTAL".equals(tipo)) bd.ejecutarUpdate("UPDATE pedidos SET estado = 'Cancelado' WHERE id_pedido = ?", ped.getId());
         }

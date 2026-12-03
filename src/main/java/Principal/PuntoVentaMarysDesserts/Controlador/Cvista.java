@@ -4,6 +4,7 @@ import Principal.PuntoVentaMarysDesserts.Modelo.Categoria;
 import Principal.PuntoVentaMarysDesserts.Modelo.Cliente;
 import Principal.PuntoVentaMarysDesserts.Modelo.DetallePedido;
 import Principal.PuntoVentaMarysDesserts.Modelo.Devolucion;
+import Principal.PuntoVentaMarysDesserts.Modelo.IngredienteReceta;
 import Principal.PuntoVentaMarysDesserts.Modelo.ItemCarrito;
 import Principal.PuntoVentaMarysDesserts.Modelo.MovimientoInventario;
 import Principal.PuntoVentaMarysDesserts.Modelo.Pedido;
@@ -12,28 +13,53 @@ import Principal.PuntoVentaMarysDesserts.Modelo.Proveedor;
 import Principal.PuntoVentaMarysDesserts.Modelo.ReporteBase;
 import Principal.PuntoVentaMarysDesserts.Modelo.Subcategoria;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
+import javafx.scene.chart.BarChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.SplitPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.VBox;
 
 /**
  * Controlador pasivo del FXML (Estándar del profesor: EXCLUSIVAMENTE atributos @FXML y getters).
  */
 public class Cvista {
 
+    // Encabezado
     @FXML private ImageView imgLogo;
     @FXML private Label lblKpiProductos;
     @FXML private Label lblKpiBajoStock;
     @FXML private Label lblKpiVentasHoy;
 
-    // Tab 1: POS
+    // Menú lateral y paneles principales
+    @FXML private Button btnNavPos;
+    @FXML private Button btnNavRecetas;
+    @FXML private Button btnNavCalendario;
+    @FXML private Button btnNavProductos;
+    @FXML private Button btnNavInventario;
+    @FXML private Button btnNavDevoluciones;
+    @FXML private Button btnNavReportes;
+    @FXML private Button btnNavIA;
+
+    @FXML private SplitPane panePos;
+    @FXML private SplitPane paneRecetas;
+    @FXML private VBox paneCalendario;
+    @FXML private SplitPane paneProductos;
+    @FXML private SplitPane paneInventario;
+    @FXML private SplitPane paneDevoluciones;
+    @FXML private SplitPane paneReportes;
+    @FXML private VBox paneIA;
+
+    // Panel 1: POS
     @FXML private TextField txtPosBuscar;
     @FXML private ComboBox<Categoria> CposCategorias;
     @FXML private TableView<Producto> TposProductos;
@@ -66,7 +92,43 @@ public class Cvista {
     @FXML private Button btnCobrarVenta;
     @FXML private Button btnImprimirUltimoTicket;
 
-    // Tab 2: Productos y Categorías
+    // Panel 2: Costeo de Recetas
+    @FXML private Button btnRecetaEjemplo;
+    @FXML private TextField txtRecetaNombre;
+    @FXML private TextField txtRecetaPorciones;
+    @FXML private TextField txtRecetaExtras;
+    @FXML private TextField txtRecetaMargen;
+    @FXML private TextField txtIngNombre;
+    @FXML private TextField txtIngPrecioPaq;
+    @FXML private TextField txtIngGramosPaq;
+    @FXML private TextField txtIngGramosUso;
+    @FXML private Button btnAgregarIngrediente;
+    @FXML private TableView<IngredienteReceta> TingredienteReceta;
+    @FXML private TableColumn<IngredienteReceta, String> colIngNombre;
+    @FXML private TableColumn<IngredienteReceta, String> colIngPrecioPaq;
+    @FXML private TableColumn<IngredienteReceta, String> colIngGramosPaq;
+    @FXML private TableColumn<IngredienteReceta, String> colIngGramosUso;
+    @FXML private TableColumn<IngredienteReceta, String> colIngCostoUso;
+    @FXML private Button btnQuitarIngrediente;
+    @FXML private Button btnLimpiarReceta;
+    @FXML private Label lblRecCostoIngredientes;
+    @FXML private Label lblRecCostoTotal;
+    @FXML private Label lblRecCostoPorcion;
+    @FXML private Label lblRecPrecioSugerido;
+    @FXML private Label lblRecGananciaLote;
+
+    // Panel 3: Calendario y Gráfica Mensual
+    @FXML private DatePicker dpCalendarioVenta;
+    @FXML private Button btnActualizarGrafica;
+    @FXML private Label lblCalVentasDia;
+    @FXML private Label lblCalPedidosDia;
+    @FXML private Label lblCalVentasSemana;
+    @FXML private Label lblCalPedidosSemana;
+    @FXML private Label lblCalVentasMes;
+    @FXML private Label lblCalPedidosMes;
+    @FXML private BarChart<String, Number> graficaMensual;
+
+    // Panel 4: Productos y Categorías
     @FXML private ComboBox<Categoria> Ccategorias;
     @FXML private TextField txtNuevaCategoria;
     @FXML private Button btnAgregarCategoria;
@@ -99,7 +161,7 @@ public class Cvista {
     @FXML private Button btnBajaLogicaProd;
     @FXML private Button btnLimpiarProd;
 
-    // Tab 3: Inventario
+    // Panel 5: Inventario
     @FXML private Button btnFiltrarAlertasInv;
     @FXML private Button btnVerTodoInv;
     @FXML private TableView<Producto> Tinventario;
@@ -121,7 +183,7 @@ public class Cvista {
     @FXML private TableColumn<MovimientoInventario, Integer> colMovNuevo;
     @FXML private TableColumn<MovimientoInventario, String> colMovMotivo;
 
-    // Tab 4: Devoluciones
+    // Panel 6: Devoluciones / Cancelaciones
     @FXML private TableView<Pedido> TventasDevolucion;
     @FXML private TableColumn<Pedido, String> colVenFolio;
     @FXML private TableColumn<Pedido, String> colVenFecha;
@@ -144,7 +206,7 @@ public class Cvista {
     @FXML private TableColumn<Devolucion, String> colDevTipo;
     @FXML private TableColumn<Devolucion, String> colDevMonto;
 
-    // Tab 5: Reportes
+    // Panel 7: Reportes
     @FXML private ListView<ReporteBase> Lreportes;
     @FXML private Label lblRepDescripcion;
     @FXML private TextField txtRepFechaInicio;
@@ -154,7 +216,8 @@ public class Cvista {
     @FXML private Button btnExportarPdfReporte;
     @FXML private TextArea txtRepLog;
 
-    // Tab 6: IA
+    // Panel 8: IA
+    @FXML private Button btnIaTendencias;
     @FXML private Button btnIaResumen;
     @FXML private Button btnIaReabastecimiento;
     @FXML private Button btnIaTopVentas;
@@ -162,10 +225,29 @@ public class Cvista {
     @FXML private TextField txtIaPregunta;
     @FXML private Button btnIaPreguntar;
 
+    // Getters públicos
     public ImageView getImgLogo() { return imgLogo; }
     public Label getLblKpiProductos() { return lblKpiProductos; }
     public Label getLblKpiBajoStock() { return lblKpiBajoStock; }
     public Label getLblKpiVentasHoy() { return lblKpiVentasHoy; }
+
+    public Button getBtnNavPos() { return btnNavPos; }
+    public Button getBtnNavRecetas() { return btnNavRecetas; }
+    public Button getBtnNavCalendario() { return btnNavCalendario; }
+    public Button getBtnNavProductos() { return btnNavProductos; }
+    public Button getBtnNavInventario() { return btnNavInventario; }
+    public Button getBtnNavDevoluciones() { return btnNavDevoluciones; }
+    public Button getBtnNavReportes() { return btnNavReportes; }
+    public Button getBtnNavIA() { return btnNavIA; }
+
+    public Node getPanePos() { return panePos; }
+    public Node getPaneRecetas() { return paneRecetas; }
+    public Node getPaneCalendario() { return paneCalendario; }
+    public Node getPaneProductos() { return paneProductos; }
+    public Node getPaneInventario() { return paneInventario; }
+    public Node getPaneDevoluciones() { return paneDevoluciones; }
+    public Node getPaneReportes() { return paneReportes; }
+    public Node getPaneIA() { return paneIA; }
 
     public TextField getTxtPosBuscar() { return txtPosBuscar; }
     public ComboBox<Categoria> getCposCategorias() { return CposCategorias; }
@@ -198,6 +280,40 @@ public class Cvista {
     public Label getLblPosTotal() { return lblPosTotal; }
     public Button getBtnCobrarVenta() { return btnCobrarVenta; }
     public Button getBtnImprimirUltimoTicket() { return btnImprimirUltimoTicket; }
+
+    public Button getBtnRecetaEjemplo() { return btnRecetaEjemplo; }
+    public TextField getTxtRecetaNombre() { return txtRecetaNombre; }
+    public TextField getTxtRecetaPorciones() { return txtRecetaPorciones; }
+    public TextField getTxtRecetaExtras() { return txtRecetaExtras; }
+    public TextField getTxtRecetaMargen() { return txtRecetaMargen; }
+    public TextField getTxtIngNombre() { return txtIngNombre; }
+    public TextField getTxtIngPrecioPaq() { return txtIngPrecioPaq; }
+    public TextField getTxtIngGramosPaq() { return txtIngGramosPaq; }
+    public TextField getTxtIngGramosUso() { return txtIngGramosUso; }
+    public Button getBtnAgregarIngrediente() { return btnAgregarIngrediente; }
+    public TableView<IngredienteReceta> getTingredienteReceta() { return TingredienteReceta; }
+    public TableColumn<IngredienteReceta, String> getColIngNombre() { return colIngNombre; }
+    public TableColumn<IngredienteReceta, String> getColIngPrecioPaq() { return colIngPrecioPaq; }
+    public TableColumn<IngredienteReceta, String> getColIngGramosPaq() { return colIngGramosPaq; }
+    public TableColumn<IngredienteReceta, String> getColIngGramosUso() { return colIngGramosUso; }
+    public TableColumn<IngredienteReceta, String> getColIngCostoUso() { return colIngCostoUso; }
+    public Button getBtnQuitarIngrediente() { return btnQuitarIngrediente; }
+    public Button getBtnLimpiarReceta() { return btnLimpiarReceta; }
+    public Label getLblRecCostoIngredientes() { return lblRecCostoIngredientes; }
+    public Label getLblRecCostoTotal() { return lblRecCostoTotal; }
+    public Label getLblRecCostoPorcion() { return lblRecCostoPorcion; }
+    public Label getLblRecPrecioSugerido() { return lblRecPrecioSugerido; }
+    public Label getLblRecGananciaLote() { return lblRecGananciaLote; }
+
+    public DatePicker getDpCalendarioVenta() { return dpCalendarioVenta; }
+    public Button getBtnActualizarGrafica() { return btnActualizarGrafica; }
+    public Label getLblCalVentasDia() { return lblCalVentasDia; }
+    public Label getLblCalPedidosDia() { return lblCalPedidosDia; }
+    public Label getLblCalVentasSemana() { return lblCalVentasSemana; }
+    public Label getLblCalPedidosSemana() { return lblCalPedidosSemana; }
+    public Label getLblCalVentasMes() { return lblCalVentasMes; }
+    public Label getLblCalPedidosMes() { return lblCalPedidosMes; }
+    public BarChart<String, Number> getGraficaMensual() { return graficaMensual; }
 
     public ComboBox<Categoria> getCcategorias() { return Ccategorias; }
     public TextField getTxtNuevaCategoria() { return txtNuevaCategoria; }
@@ -283,6 +399,7 @@ public class Cvista {
     public Button getBtnExportarPdfReporte() { return btnExportarPdfReporte; }
     public TextArea getTxtRepLog() { return txtRepLog; }
 
+    public Button getBtnIaTendencias() { return btnIaTendencias; }
     public Button getBtnIaResumen() { return btnIaResumen; }
     public Button getBtnIaReabastecimiento() { return btnIaReabastecimiento; }
     public Button getBtnIaTopVentas() { return btnIaTopVentas; }

@@ -11,8 +11,8 @@ import Principal.PuntoVentaMarysDesserts.Modelo.Producto;
 
 /**
  * Motor de Inteligencia Artificial local para Mary's Desserts.
- * Recomendación de compra, plan de horneado/reabastecimiento sugerido,
- * predicción de demanda, resumen ejecutivo y chat de consulta empresarial.
+ * Incluye recomendación de compra, tendencias por temporada (Navidad, San Valentín, etc.),
+ * asesoría de costeo de recetas, plan de horneado/insumos y chat empresarial.
  */
 public class MotorInteligenciaReposteria {
 
@@ -61,6 +61,37 @@ public class MotorInteligenciaReposteria {
         return recomendaciones;
     }
 
+    /**
+     * Genera recomendaciones de postres en tendencia por temporada (solicitado en entrevista).
+     */
+    public String generarTendenciasTemporada(String temporada) {
+        String t = temporada == null ? "" : temporada.toLowerCase();
+        if (t.contains("san valent") || t.contains("febrero") || t.contains("amor")) {
+            return "=== 💘 TENDENCIAS DE REPOSTERÍA · SAN VALENTÍN (IA) ===\n\n"
+                    + "1. Cajas de Galletas Glaseadas en forma de corazón (alta demanda en Instagram).\n"
+                    + "2. Bento Cakes personalizados con dedicatorias cortas.\n"
+                    + "3. Fresas cubiertas con chocolate y roles de canela Red Velvet.\n"
+                    + "4. Cajas degustación mixtas (2 roles + 2 chunky cookies + 2 muffins Nutella).\n\n"
+                    + "💡 Tip de margen: en cajas de regalo puedes aplicar entre 35% y 45% de ganancia.";
+        }
+        if (t.contains("madre") || t.contains("mayo")) {
+            return "=== 💐 TENDENCIAS DE REPOSTERÍA · DÍA DE LAS MADRES (IA) ===\n\n"
+                    + "1. Cheesecakes enteros de frutos rojos / zarzamora con decoración floral.\n"
+                    + "2. Charolas de Mini Pays de Nuez y Besos de Nuez en caja de regalo.\n"
+                    + "3. Ramo de cupcakes artesanales con betún de queso crema.\n\n"
+                    + "💡 Tip: abrir agenda de pedidos con 7 días de anticipación y 50% de anticipo.";
+        }
+        return "=== 🎄 TENDENCIAS DE POSTRES PARA NAVIDAD Y TEMPORADA INVIERNO (IA) ===\n\n"
+                + "1. Roles de Canela Navideños (glaseado de queso crema, nuez caramelizada y toque de especias).\n"
+                + "2. Cajas de Galletas de Jengibre y Mantequilla Glaseadas (árboles, estrellas y corazones).\n"
+                + "3. Cheesecake Entero Tortuga / Ferrero / Lotus Biscoff para cenas familiares.\n"
+                + "4. Charolas de Besos de Nuez y Mini Pays de Nuez listos para regalar en intercambios.\n"
+                + "5. Muffins rellenos de Nutella y Brownie Bites en caja navideña con sticker Mary's.\n\n"
+                + "💡 Estrategia sugerida para @marys.dssrts:\n"
+                + "• Ofrecer preventa por paquete (cajas de 6 y 12 piezas) cerrando pedidos 48h antes.\n"
+                + "• Usar la pestaña 'Costeo Recetas' para asegurar mínimo 30%–40% de margen incluyendo gas y empaque.";
+    }
+
     public String generarPlanReabastecimiento() {
         Conexion_Access conexion = new Conexion_Access("", rutaBd, "", "");
         BaseDatos bd = new BaseDatos(conexion.getConexion());
@@ -72,8 +103,8 @@ public class MotorInteligenciaReposteria {
         conexion.cerrarConexion();
 
         StringBuilder sb = new StringBuilder();
-        sb.append("=== PLAN DE HORNEADO Y REABASTECIMIENTO INTELIGENTE (IA) ===\n");
-        sb.append("Postres detectados con stock bajo o mínimo: ").append(filas.size()).append("\n\n");
+        sb.append("=== PLAN DE HORNEADO Y REABASTECIMIENTO DE INSUMOS (IA) ===\n");
+        sb.append("Postres/insumos detectados por debajo del stock mínimo: ").append(filas.size()).append("\n\n");
 
         int limite = Math.min(filas.size(), 15);
         for (int i = 0; i < limite; i++) {
@@ -83,7 +114,7 @@ public class MotorInteligenciaReposteria {
             int vendidos = (int) Double.parseDouble(f[6]);
             int sugerido = Math.max((min * 2) - stock, vendidos + min);
             String urgencia = stock <= 2 ? "CRÍTICA" : "ALTA";
-            sb.append(String.format("• [%s] %s - %s | Stock: %d (Mín: %d) -> Hornear/Surtir: %d u. (Prov. insumos: %s)\n",
+            sb.append(String.format("• [%s] %s - %s | Stock: %d (Mín: %d) -> Surtir/Hornear: %d u. (%s)\n",
                     urgencia, f[0], f[1], stock, min, sugerido, f[4]));
         }
         return sb.toString();
@@ -122,20 +153,31 @@ public class MotorInteligenciaReposteria {
         sb.append(String.format("• Ingresos acumulados: $%,.2f MXN\n", ingresos));
         sb.append(String.format("• Ticket promedio por pedido: $%,.2f MXN\n", ticketProm));
         sb.append(String.format("• Categoría estrella: %s ($%,.2f MXN)\n", catLider, ingLider));
-        sb.append(String.format("• Devoluciones/Cancelaciones: %d ($%,.2f MXN)\n", numDev, montoDev));
-        sb.append(String.format("• Alertas de bajo stock: %d postres\n\n", alertas));
+        sb.append(String.format("• Cancelaciones/Devoluciones: %d ($%,.2f MXN)\n", numDev, montoDev));
+        sb.append(String.format("• Alertas de bajo stock: %d productos\n\n", alertas));
         sb.append("📈 PREDICCIÓN DE DEMANDA (PRÓXIMO MES):\n");
         sb.append(String.format("Se proyectan ingresos estimados de $%,.2f MXN impulsados por '%s'.\n", proyeccionProxMes, catLider));
-        sb.append("Recomendación IA: priorizar horneado de Roles de Canela, Muffins de Nutella y atender los ").append(alertas).append(" productos con bajo stock.");
         return sb.toString();
     }
 
     public String responderConsultaEmpresarial(String pregunta) {
         if (pregunta == null || pregunta.trim().isEmpty()) {
-            return "Escribe una consulta, por ejemplo: '¿Qué postres son los más vendidos?', 'Plan de horneado / bajo stock' o 'Resumen ejecutivo'.";
+            return "Escribe una consulta, por ejemplo: 'Postres en tendencia para Navidad', 'Cómo costear mi receta con 30% de ganancia' o 'Top postres vendidos'.";
         }
         String p = pregunta.toLowerCase();
-        if (p.contains("reabastec") || p.contains("stock") || p.contains("horne") || p.contains("agot")) {
+        if (p.contains("navidad") || p.contains("tendencia") || p.contains("temporada") || p.contains("san valent") || p.contains("madre")) {
+            return generarTendenciasTemporada(p);
+        }
+        if (p.contains("receta") || p.contains("ingrediente") || p.contains("gramo") || p.contains("ganancia") || p.contains("coste") || p.contains("precio")) {
+            return "🥣 ASISTENTE IA DE COSTEO DE RECETAS:\n\n"
+                    + "Para calcular el precio exacto de cualquier receta:\n"
+                    + "1. Ve a la sección '🥣 Costeo Recetas' en el menú izquierdo.\n"
+                    + "2. Ingresa cada ingrediente con su precio de compra, gramos totales del paquete y gramos usados.\n"
+                    + "3. Agrega tu gasto estimado de gas, luz y empaques (domos/stickers).\n"
+                    + "4. Indica cuántas porciones salen y tu porcentaje de ganancia (ej. 30%).\n\n"
+                    + "Fórmula aplicada: Precio Sugerido = (Costo Total / Porciones) × (1 + Margen%).";
+        }
+        if (p.contains("reabastec") || p.contains("stock") || p.contains("horne") || p.contains("agot") || p.contains("insumo")) {
             return generarPlanReabastecimiento();
         }
         if (p.contains("resumen") || p.contains("ejecutivo") || p.contains("predic") || p.contains("demanda") || p.contains("ingreso")) {
@@ -160,19 +202,11 @@ public class MotorInteligenciaReposteria {
             }
             return sb.toString();
         }
-        if (p.contains("devoluc") || p.contains("cancel")) {
-            Conexion_Access conexion = new Conexion_Access("", rutaBd, "", "");
-            BaseDatos bd = new BaseDatos(conexion.getConexion());
-            ArrayList<String[]> devs = bd.consultarSQL(
-                    "SELECT folio_comprobante, fecha_devolucion, tipo_devolucion, monto_reembolsado, motivo FROM devoluciones ORDER BY id_devolucion DESC");
-            conexion.cerrarConexion();
-            StringBuilder sb = new StringBuilder("↩️ ANÁLISIS DE DEVOLUCIONES:\n");
-            for (String[] d : devs) {
-                sb.append(String.format("• %s (%s) [%s] -$%,.2f | %s\n",
-                        d[0], d[1], d[2], Double.parseDouble(d[3]), d[4]));
-            }
-            return sb.toString();
-        }
-        return "🤖 Asistente IA Mary's Desserts:\nPuedo responderte sobre:\n• Resumen ejecutivo y predicción de demanda\n• Top postres más vendidos\n• Plan de horneado / bajo stock\n• Análisis de devoluciones";
+        return "🤖 Asistente IA Mary's Desserts:\nPuedo ayudarte con:\n"
+                + "• 'Postres en tendencia para Navidad / San Valentín'\n"
+                + "• 'Cómo costear una receta con 30% de ganancia'\n"
+                + "• 'Resumen ejecutivo y predicción de demanda'\n"
+                + "• 'Top postres más vendidos'\n"
+                + "• 'Plan de horneado e insumos'";
     }
 }
