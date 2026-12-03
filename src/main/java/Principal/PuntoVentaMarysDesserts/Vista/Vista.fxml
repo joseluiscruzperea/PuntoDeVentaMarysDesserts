@@ -440,20 +440,26 @@
                 </VBox>
             </SplitPane>
 
-            <!-- PANEL 8: ASISTENTE IA -->
+            <!-- PANEL 8: ASISTENTE IA (OLLAMA LOCAL) -->
             <VBox fx:id="paneIA" spacing="12" styleClass="card-pane" visible="false">
-                <Label text="🤖 Asistente Inteligente · Mary's Desserts" styleClass="section-title"/>
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <Label text="🤖 Asistente Inteligente con Ollama · Mary's Desserts" styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="Modelo Ollama:"/>
+                    <ComboBox fx:id="CiaModeloOllama" prefWidth="175"/>
+                    <Label fx:id="lblIaEstadoOllama" text="🟢 Listo (localhost:11434)" style="-fx-font-weight:bold; -fx-text-fill:#2E7D32;"/>
+                </HBox>
                 <HBox spacing="10">
-                    <Button fx:id="btnIaTendencias" text="🎄 Tendencias de Temporada" styleClass="btn-primary"/>
-                    <Button fx:id="btnIaResumen" text="📈 Resumen y Predicción" styleClass="btn-accent"/>
+                    <Button fx:id="btnIaTendencias" text="🎄 Tendencias Navidad (Ollama)" styleClass="btn-primary"/>
+                    <Button fx:id="btnIaResumen" text="📈 Resumen Ejecutivo (Ollama)" styleClass="btn-accent"/>
                     <Button fx:id="btnIaReabastecimiento" text="🧁 Plan de Insumos" styleClass="btn-secondary"/>
                     <Button fx:id="btnIaTopVentas" text="🏆 Top Postres Estrella" styleClass="btn-secondary"/>
                 </HBox>
                 <TextArea fx:id="txtIaSalida" editable="false" wrapText="true" VBox.vgrow="ALWAYS"
                           style="-fx-font-family: 'Consolas', monospace; -fx-font-size: 14px;"/>
                 <HBox spacing="8">
-                    <TextField fx:id="txtIaPregunta" promptText="Pregunta algo (ej. Postres en tendencia para Navidad, cómo costear mi receta)..." HBox.hgrow="ALWAYS"/>
-                    <Button fx:id="btnIaPreguntar" text="Consultar IA" styleClass="btn-primary"/>
+                    <TextField fx:id="txtIaPregunta" promptText="Pregunta cualquier cosa a Ollama (ej. Postres en tendencia para Navidad, receta de roles con 30% ganancia)..." HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="btnIaPreguntar" text="Enviar a Ollama" styleClass="btn-primary"/>
                 </HBox>
             </VBox>
         </StackPane>

@@ -30,6 +30,7 @@ import Principal.PuntoVentaMarysDesserts.Modelo.ReporteEjecutivo;
 import Principal.PuntoVentaMarysDesserts.Modelo.ReporteInventario;
 import Principal.PuntoVentaMarysDesserts.Modelo.ReporteVentas;
 import Principal.PuntoVentaMarysDesserts.Modelo.Subcategoria;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.scene.Node;
 import javafx.scene.chart.XYChart;
@@ -107,6 +108,7 @@ public class ControladorPrincipal {
         this.vista.getCprodPresentacion().setItems(FXCollections.observableArrayList("Individual", "Rebanada", "Paquete 3", "Caja 6 pzas", "Caja 12 pzas", "Entero"));
         this.vista.getCinvTipoMovimiento().setItems(FXCollections.observableArrayList("ENTRADA", "SALIDA", "AJUSTE"));
         this.vista.getCdevTipo().setItems(FXCollections.observableArrayList("PARCIAL", "TOTAL"));
+        this.vista.getCiaModeloOllama().setItems(FXCollections.observableArrayList("qwen2.5:3b", "llama3.2:3b", "deepseek-r1:1.5b"));
 
         // 2. Configuración de Columnas
         configurarColumnasTablas();
@@ -134,12 +136,14 @@ public class ControladorPrincipal {
         this.vista.getCprodPresentacion().getSelectionModel().select("Individual");
         this.vista.getCinvTipoMovimiento().getSelectionModel().selectFirst();
         this.vista.getCdevTipo().getSelectionModel().selectFirst();
+        this.vista.getCiaModeloOllama().getSelectionModel().selectFirst();
         if (this.listaReportes.cantidad() > 0) this.vista.getLreportes().getSelectionModel().selectFirst();
         this.vista.getDpCalendarioVenta().setValue(LocalDate.now());
 
         cargarRecetaEjemploRoles();
         recargarTodosLosDatos();
-        this.vista.getTxtIaSalida().setText(motorIA.generarResumenEjecutivoAutomatico());
+        this.vista.getTxtIaSalida().setText("🤖 Asistente IA con Ollama listo (" + motorIA.getModeloOllama()
+                + ").\nElige un botón rápido arriba o escribe tu pregunta abajo y presiona 'Enviar a Ollama'.");
     }
 
     private void configurarNavegacionSidebar() {
@@ -336,12 +340,37 @@ public class ControladorPrincipal {
         vista.getBtnVistaPreviaReporte().setOnAction(e -> ejecutarReporte(false));
         vista.getBtnExportarPdfReporte().setOnAction(e -> ejecutarReporte(true));
 
-        // IA
-        vista.getBtnIaTendencias().setOnAction(e -> vista.getTxtIaSalida().setText(motorIA.generarTendenciasTemporada("navidad")));
-        vista.getBtnIaResumen().setOnAction(e -> vista.getTxtIaSalida().setText(motorIA.generarResumenEjecutivoAutomatico()));
+        // IA con Ollama (ejecución en segundo plano para no congelar la interfaz JavaFX)
+        vista.getCiaModeloOllama().getSelectionModel().selectedItemProperty().addListener((obs, o, mod) -> {
+            if (mod != null) motorIA.setModeloOllama(mod);
+        });
+        vista.getBtnIaTendencias().setOnAction(e -> ejecutarConsultaOllamaAsync(
+                () -> motorIA.generarTendenciasTemporada("Navidad y temporada de invierno")));
+        vista.getBtnIaResumen().setOnAction(e -> ejecutarConsultaOllamaAsync(
+                () -> motorIA.generarResumenEjecutivoAutomatico()));
         vista.getBtnIaReabastecimiento().setOnAction(e -> vista.getTxtIaSalida().setText(motorIA.generarPlanReabastecimiento()));
-        vista.getBtnIaTopVentas().setOnAction(e -> vista.getTxtIaSalida().setText(motorIA.responderConsultaEmpresarial("top vendidos")));
-        vista.getBtnIaPreguntar().setOnAction(e -> vista.getTxtIaSalida().setText(motorIA.responderConsultaEmpresarial(vista.getTxtIaPregunta().getText())));
+        vista.getBtnIaTopVentas().setOnAction(e -> ejecutarConsultaOllamaAsync(
+                () -> motorIA.consultarOllamaConContexto("Analiza los top postres más vendidos de Mary's Desserts y sugiere cómo impulsar los que menos se venden.")));
+        vista.getBtnIaPreguntar().setOnAction(e -> {
+            String preg = vista.getTxtIaPregunta().getText();
+            ejecutarConsultaOllamaAsync(() -> motorIA.consultarOllamaConContexto(preg));
+        });
+    }
+
+    private void ejecutarConsultaOllamaAsync(java.util.function.Supplier<String> tarea) {
+        vista.getLblIaEstadoOllama().setText("⏳ Pensando con Ollama (" + motorIA.getModeloOllama() + ")...");
+        vista.getBtnIaPreguntar().setDisable(true);
+        vista.getTxtIaSalida().setText("⏳ Consultando al modelo local " + motorIA.getModeloOllama() + " en Ollama...\nPor favor espera unos segundos.");
+        Thread hilo = new Thread(() -> {
+            String respuesta = tarea.get();
+            Platform.runLater(() -> {
+                vista.getTxtIaSalida().setText(respuesta);
+                vista.getLblIaEstadoOllama().setText("🟢 Listo (" + motorIA.getModeloOllama() + ")");
+                vista.getBtnIaPreguntar().setDisable(false);
+            });
+        });
+        hilo.setDaemon(true);
+        hilo.start();
     }
 
     // ==================== COSTEO DE RECETAS ====================

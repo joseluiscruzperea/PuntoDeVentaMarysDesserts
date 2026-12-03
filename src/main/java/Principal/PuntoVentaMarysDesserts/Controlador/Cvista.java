@@ -216,7 +216,9 @@ public class Cvista {
     @FXML private Button btnExportarPdfReporte;
     @FXML private TextArea txtRepLog;
 
-    // Panel 8: IA
+    // Panel 8: IA (Ollama)
+    @FXML private ComboBox<String> CiaModeloOllama;
+    @FXML private Label lblIaEstadoOllama;
     @FXML private Button btnIaTendencias;
     @FXML private Button btnIaResumen;
     @FXML private Button btnIaReabastecimiento;
@@ -399,6 +401,8 @@ public class Cvista {
     public Button getBtnExportarPdfReporte() { return btnExportarPdfReporte; }
     public TextArea getTxtRepLog() { return txtRepLog; }
 
+    public ComboBox<String> getCiaModeloOllama() { return CiaModeloOllama; }
+    public Label getLblIaEstadoOllama() { return lblIaEstadoOllama; }
     public Button getBtnIaTendencias() { return btnIaTendencias; }
     public Button getBtnIaResumen() { return btnIaResumen; }
     public Button getBtnIaReabastecimiento() { return btnIaReabastecimiento; }
