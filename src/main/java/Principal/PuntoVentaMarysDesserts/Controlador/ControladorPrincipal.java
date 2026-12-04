@@ -55,6 +55,7 @@ public class ControladorPrincipal {
     private final ListCrud<Proveedor> listaProveedores;
     private final ListCrud<Cliente> listaClientes;
     private final ListCrud<Producto> listaProductos;
+    private final ListCrud<Producto> listaTodosProductos;
     private final ListCrud<Producto> listaProductosPos;
     private final ListCrud<Producto> listaInventario;
     private final ListCrud<ItemCarrito> listaCarrito;
@@ -78,6 +79,7 @@ public class ControladorPrincipal {
 
         this.listaSubcategorias = new ListCrud<>();
         this.listaProductos = new ListCrud<>();
+        this.listaTodosProductos = new ListCrud<>();
         this.listaProductosPos = new ListCrud<>();
         this.listaInventario = new ListCrud<>();
         this.listaCarrito = new ListCrud<>();
@@ -90,7 +92,11 @@ public class ControladorPrincipal {
 
         // 1. Carga inicial de datos en ComboBox y ListView
         this.vista.getCcategorias().setItems(this.listaCategorias.obtenerTodos());
-        this.vista.getCposCategorias().setItems(this.listaCategorias.obtenerTodos());
+        javafx.collections.ObservableList<Categoria> catsPos = FXCollections.observableArrayList();
+        catsPos.add(new Categoria(0, "Todas las categorías", "Mostrar todo el catálogo"));
+        catsPos.addAll(this.listaCategorias.obtenerTodos());
+        this.vista.getCposCategorias().setItems(catsPos);
+        this.vista.getCposCategorias().getSelectionModel().selectFirst();
         this.vista.getCprodProveedor().setItems(this.listaProveedores.obtenerTodos());
         this.vista.getCposClientes().setItems(this.listaClientes.obtenerTodos());
         this.vista.getLsubcategorias().setItems(this.listaSubcategorias.obtenerTodos());
@@ -525,16 +531,20 @@ public class ControladorPrincipal {
         sql.append(" ORDER BY p.id_producto ASC");
         for (String[] f : bd.consultarSQL(sql.toString())) listaProductos.agregar(mapearProducto(f));
         conexion.cerrarConexion();
-        filtrarProductosPos();
+        if (idCat == 0 && idSub == 0 && !soloBajoStock && (busqueda == null || busqueda.trim().isEmpty())) {
+            listaTodosProductos.obtenerTodos().clear();
+            listaTodosProductos.obtenerTodos().addAll(listaProductos.obtenerTodos());
+            filtrarProductosPos();
+        }
     }
 
     private void filtrarProductosPos() {
         listaProductosPos.obtenerTodos().clear();
         String texto = vista.getTxtPosBuscar().getText() == null ? "" : vista.getTxtPosBuscar().getText().trim().toLowerCase();
         Categoria cat = vista.getCposCategorias().getSelectionModel().getSelectedItem();
-        for (Producto p : listaProductos.obtenerTodos()) {
+        for (Producto p : listaTodosProductos.obtenerTodos()) {
             boolean okTxt = texto.isEmpty() || p.getNombreProducto().toLowerCase().contains(texto) || p.getCodigoSku().toLowerCase().contains(texto);
-            boolean okCat = (cat == null) || (p.getIdCategoria() == cat.getId());
+            boolean okCat = (cat == null) || (cat.getId() == 0) || (p.getIdCategoria() == cat.getId());
             if (okTxt && okCat && p.getStock() > 0) listaProductosPos.agregar(p);
         }
     }
