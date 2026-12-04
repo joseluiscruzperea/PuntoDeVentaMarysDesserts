@@ -9,7 +9,14 @@
     <parameter name="FECHA_GENERACION" class="java.lang.String"/>
     <parameter name="RUTA_LOGO" class="java.lang.String"/>
     <parameter name="FOLIO_TICKET" class="java.lang.String"/>
-    <queryString><![CDATA[SELECT pr.codigo_sku, pr.nombre_producto, dp.cantidad, dp.precio_venta, (dp.cantidad * dp.precio_venta) AS importe FROM pedidos p INNER JOIN detalle_pedido dp ON p.id_pedido = dp.id_pedido INNER JOIN productos pr ON dp.id_producto = pr.id_producto WHERE p.folio_ticket = $P{FOLIO_TICKET}]]></queryString>
+    <queryString><![CDATA[SELECT p.folio_ticket, p.fecha_pedido, p.metodo_pago, p.subtotal, p.descuento, p.impuesto, p.total, pr.codigo_sku, pr.nombre_producto, dp.cantidad, dp.precio_venta, (dp.cantidad * dp.precio_venta) AS importe FROM pedidos p INNER JOIN detalle_pedido dp ON p.id_pedido = dp.id_pedido INNER JOIN productos pr ON dp.id_producto = pr.id_producto WHERE p.folio_ticket = $P{FOLIO_TICKET}]]></queryString>
+    <field name="folio_ticket" class="java.lang.String"/>
+    <field name="fecha_pedido" class="java.lang.String"/>
+    <field name="metodo_pago" class="java.lang.String"/>
+    <field name="subtotal" class="java.lang.Double"/>
+    <field name="descuento" class="java.lang.Double"/>
+    <field name="impuesto" class="java.lang.Double"/>
+    <field name="total" class="java.lang.Double"/>
     <field name="codigo_sku" class="java.lang.String"/>
     <field name="nombre_producto" class="java.lang.String"/>
     <field name="cantidad" class="java.lang.Integer"/>
@@ -35,7 +42,7 @@
             <textField>
                 <reportElement x="80" y="50" width="475" height="14" forecolor="#8D6E63"/>
                 <textElement textAlignment="Right" verticalAlignment="Middle"><font size="8"/></textElement>
-                <textFieldExpression><![CDATA["Generado el: " + $P{FECHA_GENERACION}]]></textFieldExpression>
+                <textFieldExpression><![CDATA["Folio: " + $P{FOLIO_TICKET} + "  ·  Generado el: " + $P{FECHA_GENERACION}]]></textFieldExpression>
             </textField>
             <line>
                 <reportElement x="0" y="74" width="555" height="1" forecolor="#C89B54"/>
@@ -127,4 +134,62 @@
             </textField>
         </band>
     </pageFooter>
+    <summary>
+        <band height="106">
+            <line>
+                <reportElement x="0" y="6" width="555" height="1" forecolor="#C89B54"/>
+                <graphicElement><pen lineWidth="1.5"/></graphicElement>
+            </line>
+            <textField isBlankWhenNull="true">
+                <reportElement x="0" y="14" width="280" height="18" forecolor="#4E342E"/>
+                <textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA["Método de pago: " + ($F{metodo_pago} != null ? $F{metodo_pago} : "Efectivo")]]></textFieldExpression>
+            </textField>
+            <staticText>
+                <reportElement x="310" y="12" width="135" height="18" forecolor="#4E342E"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="9"/></textElement>
+                <text><![CDATA[Subtotal:]]></text>
+            </staticText>
+            <textField isBlankWhenNull="true">
+                <reportElement x="445" y="12" width="110" height="18" forecolor="#4E342E"/>
+                <box rightPadding="4"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="9"/></textElement>
+                <textFieldExpression><![CDATA[String.format("$%,.2f", $F{subtotal} != null ? $F{subtotal} : 0.0)]]></textFieldExpression>
+            </textField>
+            <staticText>
+                <reportElement x="310" y="30" width="135" height="18" forecolor="#4E342E"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="9"/></textElement>
+                <text><![CDATA[Descuento:]]></text>
+            </staticText>
+            <textField isBlankWhenNull="true">
+                <reportElement x="445" y="30" width="110" height="18" forecolor="#4E342E"/>
+                <box rightPadding="4"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="9"/></textElement>
+                <textFieldExpression><![CDATA[String.format("-$%,.2f", $F{descuento} != null ? $F{descuento} : 0.0)]]></textFieldExpression>
+            </textField>
+            <staticText>
+                <reportElement x="310" y="48" width="135" height="18" forecolor="#4E342E"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="9"/></textElement>
+                <text><![CDATA[IVA (16%):]]></text>
+            </staticText>
+            <textField isBlankWhenNull="true">
+                <reportElement x="445" y="48" width="110" height="18" forecolor="#4E342E"/>
+                <box rightPadding="4"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="9"/></textElement>
+                <textFieldExpression><![CDATA[String.format("$%,.2f", $F{impuesto} != null ? $F{impuesto} : 0.0)]]></textFieldExpression>
+            </textField>
+            <staticText>
+                <reportElement mode="Opaque" x="280" y="70" width="165" height="26" forecolor="#FFFFFF" backcolor="#7B1818"/>
+                <box leftPadding="6" rightPadding="6"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="11" isBold="true"/></textElement>
+                <text><![CDATA[TOTAL DEL PEDIDO:]]></text>
+            </staticText>
+            <textField isBlankWhenNull="true">
+                <reportElement mode="Opaque" x="445" y="70" width="110" height="26" forecolor="#FFFFFF" backcolor="#7B1818"/>
+                <box rightPadding="6"/>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="11" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[String.format("$%,.2f MXN", $F{total} != null ? $F{total} : 0.0)]]></textFieldExpression>
+            </textField>
+        </band>
+    </summary>
 </jasperReport>

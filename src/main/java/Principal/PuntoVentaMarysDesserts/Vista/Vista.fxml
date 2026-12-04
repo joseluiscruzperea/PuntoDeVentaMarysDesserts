@@ -16,13 +16,13 @@
     <top>
         <HBox alignment="CENTER_LEFT" spacing="16" styleClass="header-bar">
             <ImageView fx:id="imgLogo" fitHeight="64" fitWidth="64" preserveRatio="true"/>
-            <VBox spacing="2" HBox.hgrow="ALWAYS">
+            <VBox spacing="2" HBox.hgrow="ALWAYS" minWidth="260">
                 <Label text="Mary's Desserts · Punto de Venta Inteligente" styleClass="header-title"/>
-                <Label text="@marys.dssrts · Repostería Artesanal · Costeo de Recetas · Gráficas Mensuales · IA" styleClass="header-subtitle"/>
+                <Label text="Instagram: @marys.dssrts · Repostería Artesanal" styleClass="header-subtitle"/>
             </VBox>
-            <Label fx:id="lblKpiProductos" text="Catálogo: 400 postres" styleClass="kpi-badge"/>
-            <Label fx:id="lblKpiBajoStock" text="Bajo Stock: 0" styleClass="kpi-alert"/>
-            <Label fx:id="lblKpiVentasHoy" text="Ventas Hoy: $0.00" styleClass="kpi-badge"/>
+            <Label fx:id="lblKpiProductos" text="Catálogo: 400 postres" styleClass="kpi-badge" minWidth="-Infinity"/>
+            <Label fx:id="lblKpiBajoStock" text="Bajo Stock: 0" styleClass="kpi-alert" minWidth="-Infinity"/>
+            <Label fx:id="lblKpiVentasHoy" text="Ventas Hoy: $0.00" styleClass="kpi-badge" minWidth="-Infinity"/>
         </HBox>
     </top>
 
@@ -35,7 +35,6 @@
             <Button fx:id="btnNavCalendario" text="📅 Ventas y Gráficas" maxWidth="Infinity" styleClass="nav-btn"/>
             <Button fx:id="btnNavProductos" text="🧁 Catálogo Postres" maxWidth="Infinity" styleClass="nav-btn"/>
             <Button fx:id="btnNavInventario" text="📦 Inventario / Insumos" maxWidth="Infinity" styleClass="nav-btn"/>
-            <Button fx:id="btnNavDevoluciones" text="↩️ Cancelaciones" maxWidth="Infinity" styleClass="nav-btn"/>
             <Button fx:id="btnNavReportes" text="📊 Reportes PDF" maxWidth="Infinity" styleClass="nav-btn"/>
             <Button fx:id="btnNavIA" text="🤖 Asistente IA" maxWidth="Infinity" styleClass="nav-btn"/>
         </VBox>
@@ -156,7 +155,8 @@
                     </GridPane>
 
                     <Separator/>
-                    <Label text="Agregar Ingrediente de la Receta:" style="-fx-font-weight:bold;"/>
+                    <Label text="Menú de Ingredientes Básicos (selecciona uno y ajusta los gramos a usar):" style="-fx-font-weight:bold;"/>
+                    <ComboBox fx:id="CingredienteBasico" promptText="🥣 Selecciona un ingrediente básico de repostería..." maxWidth="Infinity"/>
                     <HBox spacing="8" alignment="CENTER_LEFT">
                         <TextField fx:id="txtIngNombre" promptText="Ingrediente (ej. Harina, Nutella)" HBox.hgrow="ALWAYS"/>
                         <TextField fx:id="txtIngPrecioPaq" promptText="Precio paq ($)" prefWidth="120"/>
@@ -235,34 +235,34 @@
             </VBox>
 
             <!-- PANEL 4: CATÁLOGO DE PRODUCTOS Y CATEGORÍAS -->
-            <SplitPane fx:id="paneProductos" dividerPositions="0.22, 0.65" visible="false">
-                <VBox spacing="8" styleClass="card-pane">
+            <SplitPane fx:id="paneProductos" dividerPositions="0.18, 0.65" visible="false">
+                <VBox spacing="8" styleClass="card-pane" minWidth="195">
                     <Label text="Categorías (20+)" styleClass="section-title"/>
                     <ComboBox fx:id="Ccategorias" maxWidth="Infinity"/>
                     <HBox spacing="6">
                         <TextField fx:id="txtNuevaCategoria" promptText="Nueva categoría..." HBox.hgrow="ALWAYS"/>
-                        <Button fx:id="btnAgregarCategoria" text="+" styleClass="btn-primary"/>
+                        <Button fx:id="btnAgregarCategoria" text="+" styleClass="btn-primary" minWidth="-Infinity"/>
                     </HBox>
                     <Label text="Subcategorías" styleClass="section-title"/>
                     <ListView fx:id="Lsubcategorias" VBox.vgrow="ALWAYS"/>
                     <HBox spacing="6">
                         <TextField fx:id="txtNuevaSubcategoria" promptText="Nueva subcategoría..." HBox.hgrow="ALWAYS"/>
-                        <Button fx:id="btnAgregarSubcategoria" text="+" styleClass="btn-primary"/>
+                        <Button fx:id="btnAgregarSubcategoria" text="+" styleClass="btn-primary" minWidth="-Infinity"/>
                     </HBox>
                 </VBox>
 
-                <VBox spacing="8" styleClass="card-pane">
+                <VBox spacing="8" styleClass="card-pane" minWidth="440">
+                    <Label text="Catálogo de Postres" styleClass="section-title"/>
                     <HBox spacing="8" alignment="CENTER_LEFT">
-                        <Label text="Catálogo (400 Postres)" styleClass="section-title"/>
-                        <TextField fx:id="txtProdBuscar" promptText="Buscar..." HBox.hgrow="ALWAYS"/>
-                        <CheckBox fx:id="chkSoloBajoStock" text="Bajo Stock"/>
-                        <Button fx:id="btnMostrarTodosProd" text="Todos" styleClass="btn-secondary"/>
+                        <TextField fx:id="txtProdBuscar" promptText="Buscar postre o SKU..." HBox.hgrow="ALWAYS"/>
+                        <CheckBox fx:id="chkSoloBajoStock" text="Bajo Stock" minWidth="-Infinity"/>
+                        <Button fx:id="btnMostrarTodosProd" text="Ver Todos" styleClass="btn-secondary" minWidth="-Infinity"/>
                     </HBox>
                     <TableView fx:id="Tproductos" VBox.vgrow="ALWAYS">
                         <columns>
-                            <TableColumn fx:id="colProdSku" text="SKU" prefWidth="80"/>
-                            <TableColumn fx:id="colProdNombre" text="Postre" prefWidth="210"/>
-                            <TableColumn fx:id="colProdPresentacion" text="Pres." prefWidth="90"/>
+                            <TableColumn fx:id="colProdSku" text="SKU" prefWidth="78"/>
+                            <TableColumn fx:id="colProdNombre" text="Postre" prefWidth="220"/>
+                            <TableColumn fx:id="colProdPresentacion" text="Pres." prefWidth="95"/>
                             <TableColumn fx:id="colProdPrecio" text="Precio" prefWidth="80"/>
                             <TableColumn fx:id="colProdStock" text="Stock" prefWidth="60"/>
                             <TableColumn fx:id="colProdEstado" text="Estado" prefWidth="95"/>
@@ -270,16 +270,16 @@
                     </TableView>
                 </VBox>
 
-                <ScrollPane fitToWidth="true">
+                <ScrollPane fitToWidth="true" minWidth="320">
                     <VBox spacing="8" styleClass="card-pane">
                         <Label text="Ficha del Postre" styleClass="section-title"/>
                         <HBox alignment="CENTER">
-                            <ImageView fx:id="imgProdVista" fitHeight="125" fitWidth="180" preserveRatio="true"/>
+                            <ImageView fx:id="imgProdVista" fitHeight="120" fitWidth="180" preserveRatio="true"/>
                         </HBox>
-                        <GridPane hgap="6" vgap="6">
+                        <GridPane hgap="8" vgap="8">
                             <columnConstraints>
-                                <ColumnConstraints prefWidth="105"/>
-                                <ColumnConstraints hgrow="ALWAYS"/>
+                                <ColumnConstraints minWidth="105" prefWidth="110"/>
+                                <ColumnConstraints minWidth="140" hgrow="ALWAYS"/>
                             </columnConstraints>
                             <Label text="SKU:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
                             <TextField fx:id="txtProdSku" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
@@ -298,16 +298,16 @@
                             <Label text="Imagen:" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
                             <HBox spacing="4" GridPane.rowIndex="7" GridPane.columnIndex="1">
                                 <TextField fx:id="txtProdImagen" HBox.hgrow="ALWAYS"/>
-                                <Button fx:id="btnSeleccionarImagen" text="..." styleClass="btn-secondary"/>
+                                <Button fx:id="btnSeleccionarImagen" text="..." styleClass="btn-secondary" minWidth="-Infinity"/>
                             </HBox>
                             <Label text="Descripción:" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
-                            <TextArea fx:id="txtProdDescripcion" prefRowCount="2" wrapText="true" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+                            <TextArea fx:id="txtProdDescripcion" prefRowCount="3" wrapText="true" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
                         </GridPane>
-                        <HBox spacing="6">
+                        <HBox spacing="8">
                             <Button fx:id="btnRegistrarProd" text="Guardar" styleClass="btn-primary" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
                             <Button fx:id="btnModificarProd" text="Modificar" styleClass="btn-secondary" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
                         </HBox>
-                        <HBox spacing="6">
+                        <HBox spacing="8">
                             <Button fx:id="btnBajaLogicaProd" text="Baja Lógica" styleClass="btn-danger" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
                             <Button fx:id="btnLimpiarProd" text="Limpiar" styleClass="btn-secondary" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
                         </HBox>
@@ -353,59 +353,6 @@
                             <TableColumn fx:id="colMovAnt" text="Ant." prefWidth="52"/>
                             <TableColumn fx:id="colMovNuevo" text="Nuevo" prefWidth="58"/>
                             <TableColumn fx:id="colMovMotivo" text="Motivo" prefWidth="180"/>
-                        </columns>
-                    </TableView>
-                </VBox>
-            </SplitPane>
-
-            <!-- PANEL 6: CANCELACIONES Y DEVOLUCIONES -->
-            <SplitPane fx:id="paneDevoluciones" dividerPositions="0.52" visible="false">
-                <VBox spacing="8" styleClass="card-pane">
-                    <Label text="Pedidos Realizados" styleClass="section-title"/>
-                    <TableView fx:id="TventasDevolucion" prefHeight="260">
-                        <columns>
-                            <TableColumn fx:id="colVenFolio" text="Folio" prefWidth="115"/>
-                            <TableColumn fx:id="colVenFecha" text="Fecha" prefWidth="92"/>
-                            <TableColumn fx:id="colVenCliente" text="Cliente" prefWidth="165"/>
-                            <TableColumn fx:id="colVenEstado" text="Estado" prefWidth="90"/>
-                            <TableColumn fx:id="colVenTotal" text="Total" prefWidth="90"/>
-                        </columns>
-                    </TableView>
-                    <Label text="Detalle del Pedido Seleccionado" styleClass="section-title"/>
-                    <TableView fx:id="TdetalleVentaDev" VBox.vgrow="ALWAYS">
-                        <columns>
-                            <TableColumn fx:id="colDetSku" text="SKU" prefWidth="88"/>
-                            <TableColumn fx:id="colDetNombre" text="Postre" prefWidth="245"/>
-                            <TableColumn fx:id="colDetCant" text="Cant." prefWidth="65"/>
-                            <TableColumn fx:id="colDetSub" text="Subtotal" prefWidth="98"/>
-                        </columns>
-                    </TableView>
-                </VBox>
-
-                <VBox spacing="8" styleClass="card-pane">
-                    <Label text="Registrar Cancelación / Devolución" styleClass="section-title"/>
-                    <GridPane hgap="8" vgap="8">
-                        <columnConstraints>
-                            <ColumnConstraints prefWidth="135"/>
-                            <ColumnConstraints hgrow="ALWAYS"/>
-                        </columnConstraints>
-                        <Label text="Tipo:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                        <ComboBox fx:id="CdevTipo" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-                        <Label text="Cantidad (Parcial):" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                        <TextField fx:id="txtDevCantidad" text="1" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-                        <Label text="Motivo:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                        <TextField fx:id="txtDevMotivo" promptText="Ej. Cancelación antes de hornear" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-                    </GridPane>
-                    <Button fx:id="btnProcesarDevolucion" text="↩️ Registrar y Emitir Comprobante" styleClass="btn-primary" maxWidth="Infinity"/>
-                    <Separator/>
-                    <Label text="Historial de Comprobantes" styleClass="section-title"/>
-                    <TableView fx:id="Tdevoluciones" VBox.vgrow="ALWAYS">
-                        <columns>
-                            <TableColumn fx:id="colDevFolio" text="Comprobante" prefWidth="115"/>
-                            <TableColumn fx:id="colDevPedido" text="Ticket Orig." prefWidth="110"/>
-                            <TableColumn fx:id="colDevFecha" text="Fecha" prefWidth="92"/>
-                            <TableColumn fx:id="colDevTipo" text="Tipo" prefWidth="75"/>
-                            <TableColumn fx:id="colDevMonto" text="Reembolso" prefWidth="95"/>
                         </columns>
                     </TableView>
                 </VBox>

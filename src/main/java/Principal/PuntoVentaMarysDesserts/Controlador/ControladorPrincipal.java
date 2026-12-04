@@ -16,12 +16,9 @@ import Principal.PuntoVentaMarysDesserts.Modelo.BaseDatos;
 import Principal.PuntoVentaMarysDesserts.Modelo.Categoria;
 import Principal.PuntoVentaMarysDesserts.Modelo.Cliente;
 import Principal.PuntoVentaMarysDesserts.Modelo.Conexion_Access;
-import Principal.PuntoVentaMarysDesserts.Modelo.DetallePedido;
-import Principal.PuntoVentaMarysDesserts.Modelo.Devolucion;
 import Principal.PuntoVentaMarysDesserts.Modelo.IngredienteReceta;
 import Principal.PuntoVentaMarysDesserts.Modelo.ItemCarrito;
 import Principal.PuntoVentaMarysDesserts.Modelo.MovimientoInventario;
-import Principal.PuntoVentaMarysDesserts.Modelo.Pedido;
 import Principal.PuntoVentaMarysDesserts.Modelo.Producto;
 import Principal.PuntoVentaMarysDesserts.Modelo.Proveedor;
 import Principal.PuntoVentaMarysDesserts.Modelo.ReporteBase;
@@ -63,13 +60,11 @@ public class ControladorPrincipal {
     private final ListCrud<ItemCarrito> listaCarrito;
     private final ListCrud<IngredienteReceta> listaIngredientesReceta;
     private final ListCrud<MovimientoInventario> listaMovimientos;
-    private final ListCrud<Pedido> listaPedidos;
-    private final ListCrud<DetallePedido> listaDetallePedido;
-    private final ListCrud<Devolucion> listaDevoluciones;
     private final ListCrud<ReporteBase> listaReportes;
 
     private String ultimoFolioTicket = "MD-2026-0010";
     private int contadorIngredientes = 1;
+    private final Map<String, double[]> catalogoIngredientesBasicos = new java.util.LinkedHashMap<>();
 
     public ControladorPrincipal(Cvista vista,
                                 ListCrud<Categoria> listaCategorias,
@@ -88,9 +83,6 @@ public class ControladorPrincipal {
         this.listaCarrito = new ListCrud<>();
         this.listaIngredientesReceta = new ListCrud<>();
         this.listaMovimientos = new ListCrud<>();
-        this.listaPedidos = new ListCrud<>();
-        this.listaDetallePedido = new ListCrud<>();
-        this.listaDevoluciones = new ListCrud<>();
         this.listaReportes = new ListCrud<>();
 
         cargarCatalogoReportes();
@@ -107,8 +99,8 @@ public class ControladorPrincipal {
         this.vista.getCposMetodoPago().setItems(FXCollections.observableArrayList("Efectivo", "Transferencia", "Tarjeta"));
         this.vista.getCprodPresentacion().setItems(FXCollections.observableArrayList("Individual", "Rebanada", "Paquete 3", "Caja 6 pzas", "Caja 12 pzas", "Entero"));
         this.vista.getCinvTipoMovimiento().setItems(FXCollections.observableArrayList("ENTRADA", "SALIDA", "AJUSTE"));
-        this.vista.getCdevTipo().setItems(FXCollections.observableArrayList("PARCIAL", "TOTAL"));
         this.vista.getCiaModeloOllama().setItems(FXCollections.observableArrayList("qwen2.5:3b", "llama3.2:3b", "deepseek-r1:1.5b"));
+        inicializarCatalogoIngredientesBasicos();
 
         // 2. Configuración de Columnas
         configurarColumnasTablas();
@@ -120,9 +112,6 @@ public class ControladorPrincipal {
         this.vista.getTproductos().setItems(this.listaProductos.obtenerTodos());
         this.vista.getTinventario().setItems(this.listaInventario.obtenerTodos());
         this.vista.getTmovimientos().setItems(this.listaMovimientos.obtenerTodos());
-        this.vista.getTventasDevolucion().setItems(this.listaPedidos.obtenerTodos());
-        this.vista.getTdetalleVentaDev().setItems(this.listaDetallePedido.obtenerTodos());
-        this.vista.getTdevoluciones().setItems(this.listaDevoluciones.obtenerTodos());
 
         // 4. Configuración de Listeners (Navegación lateral, eventos y botones)
         configurarNavegacionSidebar();
@@ -135,7 +124,6 @@ public class ControladorPrincipal {
         this.vista.getCposMetodoPago().getSelectionModel().selectFirst();
         this.vista.getCprodPresentacion().getSelectionModel().select("Individual");
         this.vista.getCinvTipoMovimiento().getSelectionModel().selectFirst();
-        this.vista.getCdevTipo().getSelectionModel().selectFirst();
         this.vista.getCiaModeloOllama().getSelectionModel().selectFirst();
         if (this.listaReportes.cantidad() > 0) this.vista.getLreportes().getSelectionModel().selectFirst();
         this.vista.getDpCalendarioVenta().setValue(LocalDate.now());
@@ -149,12 +137,12 @@ public class ControladorPrincipal {
     private void configurarNavegacionSidebar() {
         Button[] botones = {
             vista.getBtnNavPos(), vista.getBtnNavRecetas(), vista.getBtnNavCalendario(),
-            vista.getBtnNavProductos(), vista.getBtnNavInventario(), vista.getBtnNavDevoluciones(),
+            vista.getBtnNavProductos(), vista.getBtnNavInventario(),
             vista.getBtnNavReportes(), vista.getBtnNavIA()
         };
         Node[] paneles = {
             vista.getPanePos(), vista.getPaneRecetas(), vista.getPaneCalendario(),
-            vista.getPaneProductos(), vista.getPaneInventario(), vista.getPaneDevoluciones(),
+            vista.getPaneProductos(), vista.getPaneInventario(),
             vista.getPaneReportes(), vista.getPaneIA()
         };
 
@@ -226,23 +214,6 @@ public class ControladorPrincipal {
         vista.getColMovAnt().setCellValueFactory(new PropertyValueFactory<>("stockAnterior"));
         vista.getColMovNuevo().setCellValueFactory(new PropertyValueFactory<>("stockNuevo"));
         vista.getColMovMotivo().setCellValueFactory(new PropertyValueFactory<>("motivo"));
-
-        vista.getColVenFolio().setCellValueFactory(new PropertyValueFactory<>("folioTicket"));
-        vista.getColVenFecha().setCellValueFactory(new PropertyValueFactory<>("fechaPedido"));
-        vista.getColVenCliente().setCellValueFactory(new PropertyValueFactory<>("nombreCliente"));
-        vista.getColVenEstado().setCellValueFactory(new PropertyValueFactory<>("estado"));
-        vista.getColVenTotal().setCellValueFactory(new PropertyValueFactory<>("totalFormateado"));
-
-        vista.getColDetSku().setCellValueFactory(new PropertyValueFactory<>("codigoSku"));
-        vista.getColDetNombre().setCellValueFactory(new PropertyValueFactory<>("nombreProducto"));
-        vista.getColDetCant().setCellValueFactory(new PropertyValueFactory<>("cantidad"));
-        vista.getColDetSub().setCellValueFactory(new PropertyValueFactory<>("subtotalFormateado"));
-
-        vista.getColDevFolio().setCellValueFactory(new PropertyValueFactory<>("folioComprobante"));
-        vista.getColDevPedido().setCellValueFactory(new PropertyValueFactory<>("folioPedido"));
-        vista.getColDevFecha().setCellValueFactory(new PropertyValueFactory<>("fechaDevolucion"));
-        vista.getColDevTipo().setCellValueFactory(new PropertyValueFactory<>("tipoDevolucion"));
-        vista.getColDevMonto().setCellValueFactory(new PropertyValueFactory<>("montoFormateado"));
     }
 
     private void configurarListeners() {
@@ -279,6 +250,18 @@ public class ControladorPrincipal {
         vista.getBtnLimpiarReceta().setOnAction(e -> {
             listaIngredientesReceta.obtenerTodos().clear();
             recalcularCosteoReceta();
+        });
+        vista.getCingredienteBasico().getSelectionModel().selectedItemProperty().addListener((obs, o, sel) -> {
+            if (sel != null && catalogoIngredientesBasicos.containsKey(sel)) {
+                double[] d = catalogoIngredientesBasicos.get(sel);
+                String nombreLimpio = sel.contains(" (") ? sel.substring(0, sel.indexOf(" (")) : sel;
+                vista.getTxtIngNombre().setText(nombreLimpio);
+                vista.getTxtIngPrecioPaq().setText(String.format(java.util.Locale.US, "%.2f", d[0]));
+                vista.getTxtIngGramosPaq().setText(String.format(java.util.Locale.US, "%.0f", d[1]));
+                vista.getTxtIngGramosUso().setText(String.format(java.util.Locale.US, "%.0f", d[2]));
+                vista.getTxtIngGramosUso().requestFocus();
+                vista.getTxtIngGramosUso().selectAll();
+            }
         });
         vista.getTxtRecetaPorciones().textProperty().addListener((obs, o, n) -> recalcularCosteoReceta());
         vista.getTxtRecetaExtras().textProperty().addListener((obs, o, n) -> recalcularCosteoReceta());
@@ -324,12 +307,6 @@ public class ControladorPrincipal {
         vista.getBtnFiltrarAlertasInv().setOnAction(e -> cargarInventario(true));
         vista.getBtnVerTodoInv().setOnAction(e -> cargarInventario(false));
         vista.getBtnAplicarMovimiento().setOnAction(e -> aplicarMovimientoInventario());
-
-        // Devoluciones
-        vista.getTventasDevolucion().getSelectionModel().selectedItemProperty().addListener((obs, o, ped) -> {
-            if (ped != null) cargarDetallePedido(ped.getId());
-        });
-        vista.getBtnProcesarDevolucion().setOnAction(e -> procesarDevolucion());
 
         // Reportes
         vista.getLreportes().getSelectionModel().selectedItemProperty().addListener((obs, o, rep) -> {
@@ -411,6 +388,35 @@ public class ControladorPrincipal {
         }
     }
 
+    private void inicializarCatalogoIngredientesBasicos() {
+        catalogoIngredientesBasicos.clear();
+        catalogoIngredientesBasicos.put("Harina de Trigo (1,000 g — $28.00)", new double[]{28.0, 1000.0, 500.0});
+        catalogoIngredientesBasicos.put("Azúcar Estándar / Refinada (1,000 g — $34.00)", new double[]{34.0, 1000.0, 250.0});
+        catalogoIngredientesBasicos.put("Azúcar Glass (500 g — $36.00)", new double[]{36.0, 500.0, 150.0});
+        catalogoIngredientesBasicos.put("Azúcar Mascabado (500 g — $42.00)", new double[]{42.0, 500.0, 150.0});
+        catalogoIngredientesBasicos.put("Mantequilla sin Sal (1,000 g — $185.00)", new double[]{185.0, 1000.0, 200.0});
+        catalogoIngredientesBasicos.put("Huevo (18 pzas / 900 g — $58.00)", new double[]{58.0, 900.0, 150.0});
+        catalogoIngredientesBasicos.put("Leche Entera (1,000 ml — $29.00)", new double[]{29.0, 1000.0, 250.0});
+        catalogoIngredientesBasicos.put("Queso Crema Philadelphia (190 g — $46.00)", new double[]{46.0, 190.0, 190.0});
+        catalogoIngredientesBasicos.put("Crema para Batir Lyncott (1,000 ml — $98.00)", new double[]{98.0, 1000.0, 250.0});
+        catalogoIngredientesBasicos.put("Leche Condensada La Lechera (387 g — $32.00)", new double[]{32.0, 387.0, 200.0});
+        catalogoIngredientesBasicos.put("Leche Evaporada Carnation (360 g — $24.00)", new double[]{24.0, 360.0, 180.0});
+        catalogoIngredientesBasicos.put("Chispas de Chocolate Semiamargo (500 g — $110.00)", new double[]{110.0, 500.0, 150.0});
+        catalogoIngredientesBasicos.put("Cocoa en Polvo sin Azúcar (250 g — $68.00)", new double[]{68.0, 250.0, 60.0});
+        catalogoIngredientesBasicos.put("Nutella / Crema de Avellana (350 g — $98.00)", new double[]{98.0, 350.0, 100.0});
+        catalogoIngredientesBasicos.put("Cajeta Quemada (370 g — $58.00)", new double[]{58.0, 370.0, 100.0});
+        catalogoIngredientesBasicos.put("Mermelada de Zarzamora / Fresa (270 g — $42.00)", new double[]{42.0, 270.0, 100.0});
+        catalogoIngredientesBasicos.put("Nuez Picada (250 g — $95.00)", new double[]{95.0, 250.0, 80.0});
+        catalogoIngredientesBasicos.put("Canela Molida (100 g — $40.00)", new double[]{40.0, 100.0, 25.0});
+        catalogoIngredientesBasicos.put("Esencia de Vainilla (250 ml — $48.00)", new double[]{48.0, 250.0, 15.0});
+        catalogoIngredientesBasicos.put("Polvo para Hornear Royal (250 g — $32.00)", new double[]{32.0, 250.0, 15.0});
+        catalogoIngredientesBasicos.put("Levadura Seca (100 g — $45.00)", new double[]{45.0, 100.0, 15.0});
+        catalogoIngredientesBasicos.put("Galleta Oreo / María para Base (170 g — $28.00)", new double[]{28.0, 170.0, 170.0});
+        catalogoIngredientesBasicos.put("Crema Biscoff / Lotus (400 g — $125.00)", new double[]{125.0, 400.0, 80.0});
+        catalogoIngredientesBasicos.put("Fresas / Frutos Rojos Frescos (450 g — $75.00)", new double[]{75.0, 450.0, 150.0});
+        vista.getCingredienteBasico().setItems(FXCollections.observableArrayList(catalogoIngredientesBasicos.keySet()));
+    }
+
     private void recalcularCosteoReceta() {
         double costoIng = 0;
         for (IngredienteReceta ing : listaIngredientesReceta.obtenerTodos()) {
@@ -483,8 +489,6 @@ public class ControladorPrincipal {
         cargarProductos(0, 0, "", false);
         cargarInventario(false);
         cargarMovimientos();
-        cargarPedidos();
-        cargarDevoluciones();
         actualizarKpisEncabezado();
         actualizarCalendarioYGrafica();
     }
@@ -560,51 +564,6 @@ public class ControladorPrincipal {
             listaMovimientos.agregar(new MovimientoInventario(
                     Integer.parseInt(f[0]), Integer.parseInt(f[1]), f[2], f[3], f[4],
                     Integer.parseInt(f[5]), Integer.parseInt(f[6]), Integer.parseInt(f[7]), f[8], f[9]));
-        }
-        conexion.cerrarConexion();
-    }
-
-    private void cargarPedidos() {
-        listaPedidos.obtenerTodos().clear();
-        Conexion_Access conexion = new Conexion_Access("", RUTA_BD, "", "");
-        BaseDatos bd = new BaseDatos(conexion.getConexion());
-        String sql = "SELECT p.id_pedido, p.folio_ticket, p.id_cliente, (c.nombre + ' ' + c.apellido), "
-                + "p.fecha_pedido, p.fecha_entrega, p.estado, p.metodo_pago, p.notas_pedido, "
-                + "p.subtotal, p.descuento, p.impuesto, p.total "
-                + "FROM pedidos p INNER JOIN clientes c ON p.id_cliente = c.id_cliente ORDER BY p.id_pedido DESC";
-        for (String[] f : bd.consultarSQL(sql)) {
-            listaPedidos.agregar(new Pedido(
-                    Integer.parseInt(f[0]), f[1], Integer.parseInt(f[2]), f[3], f[4], f[5], f[6], f[7], f[8],
-                    Double.parseDouble(f[9]), Double.parseDouble(f[10]), Double.parseDouble(f[11]), Double.parseDouble(f[12])));
-        }
-        conexion.cerrarConexion();
-    }
-
-    private void cargarDetallePedido(int idPedido) {
-        listaDetallePedido.obtenerTodos().clear();
-        Conexion_Access conexion = new Conexion_Access("", RUTA_BD, "", "");
-        BaseDatos bd = new BaseDatos(conexion.getConexion());
-        String sql = "SELECT dp.id_detalle, dp.id_pedido, dp.id_producto, p.codigo_sku, p.nombre_producto, dp.cantidad, dp.precio_venta "
-                + "FROM detalle_pedido dp INNER JOIN productos p ON dp.id_producto = p.id_producto WHERE dp.id_pedido = " + idPedido;
-        for (String[] f : bd.consultarSQL(sql)) {
-            listaDetallePedido.agregar(new DetallePedido(
-                    Integer.parseInt(f[0]), Integer.parseInt(f[1]), Integer.parseInt(f[2]),
-                    f[3], f[4], Integer.parseInt(f[5]), Double.parseDouble(f[6])));
-        }
-        conexion.cerrarConexion();
-    }
-
-    private void cargarDevoluciones() {
-        listaDevoluciones.obtenerTodos().clear();
-        Conexion_Access conexion = new Conexion_Access("", RUTA_BD, "", "");
-        BaseDatos bd = new BaseDatos(conexion.getConexion());
-        String sql = "SELECT d.id_devolucion, d.folio_comprobante, d.id_pedido, p.folio_ticket, "
-                + "d.fecha_devolucion, d.tipo_devolucion, d.motivo, d.monto_reembolsado "
-                + "FROM devoluciones d INNER JOIN pedidos p ON d.id_pedido = p.id_pedido ORDER BY d.id_devolucion DESC";
-        for (String[] f : bd.consultarSQL(sql)) {
-            listaDevoluciones.agregar(new Devolucion(
-                    Integer.parseInt(f[0]), f[1], Integer.parseInt(f[2]), f[3],
-                    f[4], f[5], f[6], Double.parseDouble(f[7])));
         }
         conexion.cerrarConexion();
     }
@@ -890,54 +849,6 @@ public class ControladorPrincipal {
         } catch (Exception ex) {
             mostrarAlerta(Alert.AlertType.ERROR, "Error", ex.getMessage());
         }
-    }
-
-    private void procesarDevolucion() {
-        Pedido ped = vista.getTventasDevolucion().getSelectionModel().getSelectedItem();
-        if (ped == null) return;
-        String tipo = vista.getCdevTipo().getValue();
-        String motivo = vista.getTxtDevMotivo().getText().trim().isEmpty() ? "Cancelación solicitada por cliente" : vista.getTxtDevMotivo().getText().trim();
-        String hoy = LocalDate.now().toString();
-        String ahora = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
-        String folioComp = "DEV-MD-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
-
-        Conexion_Access conexion = new Conexion_Access("", RUTA_BD, "", "");
-        BaseDatos bd = new BaseDatos(conexion.getConexion());
-
-        double monto = 0;
-        List<DetallePedido> aDevolver = new ArrayList<>();
-        if ("TOTAL".equals(tipo)) {
-            aDevolver.addAll(listaDetallePedido.obtenerTodos());
-            monto = ped.getTotal();
-        } else {
-            DetallePedido det = vista.getTdetalleVentaDev().getSelectionModel().getSelectedItem();
-            if (det == null) { conexion.cerrarConexion(); return; }
-            int cantDev = Math.min(det.getCantidad(), Math.max(1, Integer.parseInt(vista.getTxtDevCantidad().getText().trim())));
-            aDevolver.add(new DetallePedido(det.getId(), det.getIdPedido(), det.getIdProducto(), det.getCodigoSku(), det.getNombreProducto(), cantDev, det.getPrecioVenta()));
-            monto = cantDev * det.getPrecioVenta();
-        }
-
-        int idDev = bd.insertarYRetornarId("devoluciones",
-                "folio_comprobante, id_pedido, fecha_devolucion, tipo_devolucion, motivo, monto_reembolsado",
-                new Object[]{folioComp, ped.getId(), hoy, tipo, motivo, monto});
-        if (idDev > 0) {
-            for (DetallePedido d : aDevolver) {
-                bd.insertarYRetornarId("detalle_devolucion", "id_devolucion, id_producto, cantidad, precio_unitario",
-                        new Object[]{idDev, d.getIdProducto(), d.getCantidad(), d.getPrecioVenta()});
-                ArrayList<String[]> st = bd.consultar("productos", "stock", "id_producto = " + d.getIdProducto());
-                int stockAnt = st.isEmpty() ? 0 : Integer.parseInt(st.get(0)[0]);
-                int stockNuevo = stockAnt + d.getCantidad();
-                bd.ejecutarUpdate("UPDATE productos SET stock = ? WHERE id_producto = ?", stockNuevo, d.getIdProducto());
-                bd.insertarYRetornarId("movimientos_inventario",
-                        "id_producto, tipo_movimiento, cantidad, stock_anterior, stock_nuevo, motivo, fecha_movimiento",
-                        new Object[]{d.getIdProducto(), "ENTRADA", d.getCantidad(), stockAnt, stockNuevo, "Reingreso cancelación " + folioComp, ahora});
-            }
-            if ("TOTAL".equals(tipo)) bd.ejecutarUpdate("UPDATE pedidos SET estado = 'Cancelado' WHERE id_pedido = ?", ped.getId());
-        }
-        conexion.cerrarConexion();
-        recargarTodosLosDatos();
-        mostrarAlerta(Alert.AlertType.INFORMATION, "Comprobante Emitido",
-                "Comprobante: " + folioComp + "\nReembolso: " + String.format("$%,.2f", monto));
     }
 
     private void ejecutarReporte(boolean exportarPdf) {

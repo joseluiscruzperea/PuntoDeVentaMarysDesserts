@@ -2,12 +2,9 @@ package Principal.PuntoVentaMarysDesserts.Controlador;
 
 import Principal.PuntoVentaMarysDesserts.Modelo.Categoria;
 import Principal.PuntoVentaMarysDesserts.Modelo.Cliente;
-import Principal.PuntoVentaMarysDesserts.Modelo.DetallePedido;
-import Principal.PuntoVentaMarysDesserts.Modelo.Devolucion;
 import Principal.PuntoVentaMarysDesserts.Modelo.IngredienteReceta;
 import Principal.PuntoVentaMarysDesserts.Modelo.ItemCarrito;
 import Principal.PuntoVentaMarysDesserts.Modelo.MovimientoInventario;
-import Principal.PuntoVentaMarysDesserts.Modelo.Pedido;
 import Principal.PuntoVentaMarysDesserts.Modelo.Producto;
 import Principal.PuntoVentaMarysDesserts.Modelo.Proveedor;
 import Principal.PuntoVentaMarysDesserts.Modelo.ReporteBase;
@@ -46,7 +43,6 @@ public class Cvista {
     @FXML private Button btnNavCalendario;
     @FXML private Button btnNavProductos;
     @FXML private Button btnNavInventario;
-    @FXML private Button btnNavDevoluciones;
     @FXML private Button btnNavReportes;
     @FXML private Button btnNavIA;
 
@@ -55,7 +51,6 @@ public class Cvista {
     @FXML private VBox paneCalendario;
     @FXML private SplitPane paneProductos;
     @FXML private SplitPane paneInventario;
-    @FXML private SplitPane paneDevoluciones;
     @FXML private SplitPane paneReportes;
     @FXML private VBox paneIA;
 
@@ -98,6 +93,7 @@ public class Cvista {
     @FXML private TextField txtRecetaPorciones;
     @FXML private TextField txtRecetaExtras;
     @FXML private TextField txtRecetaMargen;
+    @FXML private ComboBox<String> CingredienteBasico;
     @FXML private TextField txtIngNombre;
     @FXML private TextField txtIngPrecioPaq;
     @FXML private TextField txtIngGramosPaq;
@@ -183,29 +179,6 @@ public class Cvista {
     @FXML private TableColumn<MovimientoInventario, Integer> colMovNuevo;
     @FXML private TableColumn<MovimientoInventario, String> colMovMotivo;
 
-    // Panel 6: Devoluciones / Cancelaciones
-    @FXML private TableView<Pedido> TventasDevolucion;
-    @FXML private TableColumn<Pedido, String> colVenFolio;
-    @FXML private TableColumn<Pedido, String> colVenFecha;
-    @FXML private TableColumn<Pedido, String> colVenCliente;
-    @FXML private TableColumn<Pedido, String> colVenEstado;
-    @FXML private TableColumn<Pedido, String> colVenTotal;
-    @FXML private TableView<DetallePedido> TdetalleVentaDev;
-    @FXML private TableColumn<DetallePedido, String> colDetSku;
-    @FXML private TableColumn<DetallePedido, String> colDetNombre;
-    @FXML private TableColumn<DetallePedido, Integer> colDetCant;
-    @FXML private TableColumn<DetallePedido, String> colDetSub;
-    @FXML private ComboBox<String> CdevTipo;
-    @FXML private TextField txtDevCantidad;
-    @FXML private TextField txtDevMotivo;
-    @FXML private Button btnProcesarDevolucion;
-    @FXML private TableView<Devolucion> Tdevoluciones;
-    @FXML private TableColumn<Devolucion, String> colDevFolio;
-    @FXML private TableColumn<Devolucion, String> colDevPedido;
-    @FXML private TableColumn<Devolucion, String> colDevFecha;
-    @FXML private TableColumn<Devolucion, String> colDevTipo;
-    @FXML private TableColumn<Devolucion, String> colDevMonto;
-
     // Panel 7: Reportes
     @FXML private ListView<ReporteBase> Lreportes;
     @FXML private Label lblRepDescripcion;
@@ -238,7 +211,6 @@ public class Cvista {
     public Button getBtnNavCalendario() { return btnNavCalendario; }
     public Button getBtnNavProductos() { return btnNavProductos; }
     public Button getBtnNavInventario() { return btnNavInventario; }
-    public Button getBtnNavDevoluciones() { return btnNavDevoluciones; }
     public Button getBtnNavReportes() { return btnNavReportes; }
     public Button getBtnNavIA() { return btnNavIA; }
 
@@ -247,7 +219,6 @@ public class Cvista {
     public Node getPaneCalendario() { return paneCalendario; }
     public Node getPaneProductos() { return paneProductos; }
     public Node getPaneInventario() { return paneInventario; }
-    public Node getPaneDevoluciones() { return paneDevoluciones; }
     public Node getPaneReportes() { return paneReportes; }
     public Node getPaneIA() { return paneIA; }
 
@@ -288,6 +259,7 @@ public class Cvista {
     public TextField getTxtRecetaPorciones() { return txtRecetaPorciones; }
     public TextField getTxtRecetaExtras() { return txtRecetaExtras; }
     public TextField getTxtRecetaMargen() { return txtRecetaMargen; }
+    public ComboBox<String> getCingredienteBasico() { return CingredienteBasico; }
     public TextField getTxtIngNombre() { return txtIngNombre; }
     public TextField getTxtIngPrecioPaq() { return txtIngPrecioPaq; }
     public TextField getTxtIngGramosPaq() { return txtIngGramosPaq; }
@@ -369,28 +341,6 @@ public class Cvista {
     public TableColumn<MovimientoInventario, Integer> getColMovAnt() { return colMovAnt; }
     public TableColumn<MovimientoInventario, Integer> getColMovNuevo() { return colMovNuevo; }
     public TableColumn<MovimientoInventario, String> getColMovMotivo() { return colMovMotivo; }
-
-    public TableView<Pedido> getTventasDevolucion() { return TventasDevolucion; }
-    public TableColumn<Pedido, String> getColVenFolio() { return colVenFolio; }
-    public TableColumn<Pedido, String> getColVenFecha() { return colVenFecha; }
-    public TableColumn<Pedido, String> getColVenCliente() { return colVenCliente; }
-    public TableColumn<Pedido, String> getColVenEstado() { return colVenEstado; }
-    public TableColumn<Pedido, String> getColVenTotal() { return colVenTotal; }
-    public TableView<DetallePedido> getTdetalleVentaDev() { return TdetalleVentaDev; }
-    public TableColumn<DetallePedido, String> getColDetSku() { return colDetSku; }
-    public TableColumn<DetallePedido, String> getColDetNombre() { return colDetNombre; }
-    public TableColumn<DetallePedido, Integer> getColDetCant() { return colDetCant; }
-    public TableColumn<DetallePedido, String> getColDetSub() { return colDetSub; }
-    public ComboBox<String> getCdevTipo() { return CdevTipo; }
-    public TextField getTxtDevCantidad() { return txtDevCantidad; }
-    public TextField getTxtDevMotivo() { return txtDevMotivo; }
-    public Button getBtnProcesarDevolucion() { return btnProcesarDevolucion; }
-    public TableView<Devolucion> getTdevoluciones() { return Tdevoluciones; }
-    public TableColumn<Devolucion, String> getColDevFolio() { return colDevFolio; }
-    public TableColumn<Devolucion, String> getColDevPedido() { return colDevPedido; }
-    public TableColumn<Devolucion, String> getColDevFecha() { return colDevFecha; }
-    public TableColumn<Devolucion, String> getColDevTipo() { return colDevTipo; }
-    public TableColumn<Devolucion, String> getColDevMonto() { return colDevMonto; }
 
     public ListView<ReporteBase> getLreportes() { return Lreportes; }
     public Label getLblRepDescripcion() { return lblRepDescripcion; }
